@@ -11866,13 +11866,13 @@ if mmp.debug then mmp.echo("alertness trigger for "..matches[2].." took "..stopS
 							</Trigger>
 							<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
 								<name>Check Called</name>
-								<script>if healing and table.contains(ms.allies, matches[2]) and (ring or arena) then send("rt Gathering information on "..matches[3]:title())
+								<script>if healing and table.contains(ms.allies, matches[2]) and (ms.save["ring"] or ms.save["arena"]) then send("rt Gathering information on "..matches[3]:title())
 	downloadFile(getMudletHomeDir().."/"..matches[3]..".json", "http://api."..mmp.game..".com/characters/"..matches[3]..".json")
 	sys(matches[3]:title()) cecho("&lt;red&gt;[&lt;DimGrey&gt;Checking...&lt;red&gt;]")
 	chkd = matches[3]
 	checkperson = true
 else send("tell "..matches[2].." channel tells are currently off. Try again in 5 seconds.")
-	tempTimer(4, [[ring = true;arena = true]])
+	tempTimer(4, [[ring = true]])
 end</script>
 								<triggerType>0</triggerType>
 								<conditonLineDelta>0</conditonLineDelta>
@@ -20841,7 +20841,7 @@ tempTimer(5, [[hypnotised = false;snapped = false]])
 										<name>Sealed</name>
 										<script>sealed = true
 seal = false
-hypontised = true
+hypnotised = true
 snap = true
 </script>
 										<triggerType>0</triggerType>
@@ -20993,7 +20993,7 @@ end</script>
 										<regexCodeList>
 											<string>^You flay the waxy coating from (\w+)\.$</string>
 											<string>^You lash out with your whip and brutally flay (\w+)'s skin from \w+ bones.$</string>
-											<string>^\w+ lashes out with \w+ whip and brutally flays (\w+)'s skin from \w+ bones.$`</string>
+											<string>^\w+ lashes out with \w+ whip and brutally flays (\w+)'s skin from \w+ bones.$</string>
 											<string>^(\w+)'s flesh has already been scourged.$</string>
 											<string>^You use Sabotage Scourge on (\w+).$</string>
 											<string>^You use Sabotage Flay \(fenugreek\) on (\w+).$</string>
@@ -27067,7 +27067,7 @@ tempTimer(5, [[hypnotised = false;snapped = false]])
 										<name>Sealed</name>
 										<script>sealed = true
 seal = false
-hypontised = true
+hypnotised = true
 snap = true
 </script>
 										<triggerType>0</triggerType>
@@ -27219,7 +27219,7 @@ end</script>
 										<regexCodeList>
 											<string>^You flay the waxy coating from (\w+)\.$</string>
 											<string>^You lash out with your whip and brutally flay (\w+)'s skin from \w+ bones.$</string>
-											<string>^\w+ lashes out with \w+ whip and brutally flays (\w+)'s skin from \w+ bones.$`</string>
+											<string>^\w+ lashes out with \w+ whip and brutally flays (\w+)'s skin from \w+ bones.$</string>
 											<string>^(\w+)'s flesh has already been scourged.$</string>
 											<string>^You use Sabotage Scourge on (\w+).$</string>
 											<string>^You use Sabotage Flay \(fenugreek\) on (\w+).$</string>
@@ -47157,11 +47157,11 @@ end</script>
 							</Alias>
 							<Alias isActive="yes" isFolder="no">
 								<name>Arena toggle</name>
-								<script>if not arena then
-arena = true
+								<script>if not ms.save["arena"] then
+ms.save["arena"] = true
 sys("Arena") cecho("&lt;cyan&gt;ON")
-elseif arena then
-arena = false
+else
+ms.save["arena"] = false
 sys("Arena") cecho("&lt;red&gt;OFF")
 end</script>
 								<command></command>
@@ -47247,7 +47247,7 @@ ring = false
 parry = false
 shardfall = false
 coalition = false
-arena = false
+ms.save["arena"] = false
 trueassess = true
 utcaller = "none"
 ccw()
@@ -48078,7 +48078,7 @@ send("withdraw "..gfb)</script>
 								<name>room call</name>
 								<script>areaName = gmcp.Room.Info.area:title()
 local channel = imperian and 'rt' or (aetolia and 'wt' or 'rt') 
-if arena then send("at My Location: #"..gmcp.Room.Info.num.." '"..gmcp.Room.Info.name.."' - "..areaName)
+if ms.save["arena"] then send("at My Location: #"..gmcp.Room.Info.num.." '"..gmcp.Room.Info.name.."' - "..areaName)
 elseif ring then send(channel.." My Location: #"..gmcp.Room.Info.num.." '"..gmcp.Room.Info.name.."' - "..areaName)
 else send(channel.." My Location: #"..gmcp.Room.Info.num.." '"..gmcp.Room.Info.name.."' - "..areaName)
 end</script>
@@ -48485,7 +48485,7 @@ end</script>
 								<script>send("play chess with "..matches[2])</script>
 								<command></command>
 								<packageName></packageName>
-								<regex>^pc (\w+)$</regex>
+								<regex>^pc (?!(?:s|t|d)$)(\w+)$</regex>
 							</Alias>
 							<Alias isActive="yes" isFolder="no">
 								<name>Release Animal</name>
@@ -49529,7 +49529,7 @@ else
 end</script>
 											<command></command>
 											<packageName></packageName>
-											<regex>^pc (s|t|d) ?(\w+)?$</regex>
+											<regex>^pc (s|t|d)(?: (\w+))?$</regex>
 										</Alias>
 										<Alias isActive="yes" isFolder="no">
 											<name>Block</name>
@@ -52410,7 +52410,7 @@ else
 end</script>
 											<command></command>
 											<packageName></packageName>
-											<regex>^pc (s|t|d) ?(\w+)?$</regex>
+											<regex>^pc (s|t|d)(?: (\w+))?$</regex>
 										</Alias>
 										<Alias isActive="yes" isFolder="no">
 											<name>Block</name>
@@ -60232,15 +60232,15 @@ end
 function targeter(tname)
   local channel = imperian and 'rt' or (aetolia and 'wt' or 'rt') 
   if ms.save['ring'] then send(channel.." Target: "..tname, false)
-  elseif coalition then send(ms.save["clan"].." Target: "..tname, false)
-  elseif arena then send("at  Target: "..tname, false) end
+  elseif ms.save['clan'] then send(ms.save["clan_abbr"].." Target: "..tname, false)
+  elseif ms.save['arena'] then send("at Target: "..tname, false) end
   if ttd then send("ttd Target: "..tname, false) end
 end
 
 function cor(catt, cper)
   local channel = imperian and 'rt' or (aetolia and 'wt' or 'rt') 
   if ms.save['ring'] then send(channel.." "..catt.." - "..cper..""..s..""..channel.." "..catt.." - "..cper..""..s..""..channel.." "..catt.." - "..cper, false)
-  elseif ms.save['clan'] then send(ms.save["clan_abbr"].." "..catt.." - "..cper..""..s..""..ms.save["clan"].." "..catt.." - "..cper..""..s..""..ms.save["clan"].." "..catt.." - "..cper, false)
+  elseif ms.save['clan'] then send(ms.save["clan_abbr"].." "..catt.." - "..cper..""..s..""..ms.save["clan_abbr"].." "..catt.." - "..cper..""..s..""..ms.save["clan_abbr"].." "..catt.." - "..cper, false)
   elseif ms.save['arena'] then send("at "..catt.." - "..cper..""..s.."at "..catt.." - "..cper..""..s.."at "..catt.." - "..cper, false) end
 end</script>
 								<eventHandlerList />
@@ -60648,11 +60648,11 @@ end</script>
 	elseif skies and not flinged then qf = "touch tentacle "..target
  -- elseif bard and table.contains(ms.defApplied, "mindseye") then qf = "relax mindseye"
   elseif hk and ms.class["Priest"] and ptar:find(target) then qf = "kanai knockdown"
-  elseif hk and ms.class["Shaman"] and ptar:find(target) and not cw then 
-  elseif hk and ms.class["Berserker"] and not ptar:find(target) then qf = f"combo slash {ms.zerk.affs[1]} {ptar} trip {ptar}"
-    if curse_charges &gt; 0 then qf = "swiftcurse "..ptar.. " sleep sun"
+  elseif hk and ms.class["Shaman"] and ptar:find(target) and not cw then
+    if (curse_charges or 0) &gt; 0 then qf = "swiftcurse "..ptar.. " sleep sun"
     else qf = "curse "..ptar.. " sleep sun"
     end
+  elseif hk and ms.class["Berserker"] and not ptar:find(target) then qf = f"combo slash {ms.zerk.affs[1]} {ptar} trip {ptar}"
 	elseif hk and ms.class["Summoner"] then qf = "fling emperor heave at "..ptar
 	elseif hk and ms.class["Diabolist"] then qf = "trace stillness balance "..ptar
 	elseif hk and ms.class["Defiler"] then qf = "devastate "..ptar.." ciguatoxin"..s.."treant trip "..ptar
@@ -61835,7 +61835,7 @@ ms.smithing.ingots = {
 function checkGame()
   sys("Linking Game to MS") cecho("Please wait...")
   local current_game = mmp.game:title()
-  for game in pairs(games) do
+  for _, game in ipairs(games) do
     if game == current_game then
       enableAlias(current_game)
       enableTrigger(current_game)
@@ -64165,11 +64165,11 @@ function ccw()
     if ms.save["arena"] then
         cecho("cc", "&lt;SteelBlue&gt;Arena: ")
         ccspace("arena")
-        cechoLink("cc", "&lt;green&gt;ON", [[arena = false ccw()]], "Toggle off", true)
+        cechoLink("cc", "&lt;green&gt;ON", [[ms.save["arena"] = false ccw()]], "Toggle off", true)
     else
         cecho("cc", "&lt;SteelBlue&gt;Arena: ")
         ccspace("arena")
-        cechoLink("cc", "&lt;red&gt;OFF", [[arena = true ccw()]], "Toggle on", true)
+        cechoLink("cc", "&lt;red&gt;OFF", [[ms.save["arena"] = true ccw()]], "Toggle on", true)
     end
     cecho("cc", "\n\n&lt;SteelBlue&gt;" .. string.rep("-", ccWidth))
 end</script>
@@ -66328,7 +66328,7 @@ function dstabStall()
     if ms.afflicted["slow equilibrium"] == "notaff" and (bard or mage) and ((ms.afflicted["asthma"] == "aff" or (ms.ass.aff[1] == "mercury" or ms.ass.aff[2] == "mercury") or smoked) or table.contains(ms.ass.aff, "mercury")) then table.insert(ms.ass.aff, "mebaral") end   
     if ms.afflicted["slow herbs"] == "notaff" and (ms.afflicted["hemotoxin"] == "aff" or (ms.ass.aff[1] == "hemotoxin" or ms.ass.aff[2] == "hemotoxin") or pbob) then table.insert(ms.ass.aff, "mazanor") end
     if ms.afflicted["butisol"] == "notaff" then table.insert(ms.ass.aff, "butisol") end
-    if ms.afflicted["calotropis"] == "notaff" and (ms.afflicted["slickness"] == "aff" or (ms.ass.aff[1] == "iodine" or ms.ass.aff[2] == "iodine")) and (ms.afflicted["hemotoxin"] == "aff" or (ms.ass.aff[1] == "hemotoxin" or ms.ass.aff[2] == "hemotoxin") or pbo) then table.insert(ms.ass.aff, "calotropis") end
+    if ms.afflicted["calotropis"] == "notaff" and (ms.afflicted["slickness"] == "aff" or (ms.ass.aff[1] == "iodine" or ms.ass.aff[2] == "iodine")) and (ms.afflicted["hemotoxin"] == "aff" or (ms.ass.aff[1] == "hemotoxin" or ms.ass.aff[2] == "hemotoxin") or pbob) then table.insert(ms.ass.aff, "calotropis") end
     if ms.afflicted["metrazol"] == "notaff" then table.insert(ms.ass.aff, "metrazol") end
     if ms.afflicted["asthma"] == "notaff" and fitnessUsed then table.insert(ms.ass.aff, "mercury") end
     if ms.afflicted["slow elixirs"] == "notaff" and (ms.afflicted["slickness"] == "aff" or (ms.ass.aff[1] == "iodine" or ms.ass.aff[2] == "iodine")) and (ms.afflicted["hemotoxin"] == "aff" or (ms.ass.aff[1] == "hemotoxin" or ms.ass.aff[2] == "hemotoxin") or pbob) then table.insert(ms.ass.aff, "luminal") end
@@ -69787,7 +69787,7 @@ end
   end)
 end
 
-ms.version = "4.3.5"
+ms.version = "4.3.6"
 
 function checkMSVersion()
   gitVerFile = getMudletHomeDir().."/latest.html"
