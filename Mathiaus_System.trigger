@@ -21485,7 +21485,7 @@ if not table.contains(ms.allies, matches[2]) then table.insert(ms.phantom, match
 								</Trigger>
 								<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
 									<name>Hound Prompt</name>
-									<script>if #ms.phantom &gt; 1 then sys("Phantom") cecho("&lt;gold&gt;"..table.concat(ms.phantom, ", ").." &lt;ivory&gt;"..phantomel.." area.") 
+									<script>if #ms.phantom &gt; 0 then sys("Phantom") cecho("&lt;gold&gt;"..table.concat(ms.phantom, ", ").." &lt;ivory&gt;"..phantomel.." area.") 
 callout("[Phantom] "..table.concat(ms.phantom, ", "), phantomel.." area")
 end
 ms.phantom = {}
@@ -21965,7 +21965,7 @@ if not table.contains(ms.allies, matches[2]) then table.insert(ms.hound, matches
 									</Trigger>
 									<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
 										<name>Hound Prompt</name>
-										<script>if #ms.hound &gt; 1 then sys("Hound") cecho("&lt;gold&gt;"..table.concat(ms.hound, ", ").." &lt;ivory&gt;"..houndel.." area.") 
+										<script>if #ms.hound &gt; 0 then sys("Hound") cecho("&lt;gold&gt;"..table.concat(ms.hound, ", ").." &lt;ivory&gt;"..houndel.." area.") 
 callout("[Hound] "..table.concat(ms.hound, ", "), houndel.." area")
 end
 ms.hound = {}
@@ -27711,7 +27711,7 @@ if not table.contains(ms.allies, matches[2]) then table.insert(ms.phantom, match
 								</Trigger>
 								<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
 									<name>Hound Prompt</name>
-									<script>if #ms.phantom &gt; 1 then sys("Phantom") cecho("&lt;gold&gt;"..table.concat(ms.phantom, ", ").." &lt;ivory&gt;"..phantomel.." area.") 
+									<script>if #ms.phantom &gt; 0 then sys("Phantom") cecho("&lt;gold&gt;"..table.concat(ms.phantom, ", ").." &lt;ivory&gt;"..phantomel.." area.") 
 callout("[Phantom] "..table.concat(ms.phantom, ", "), phantomel.." area")
 end
 ms.phantom = {}
@@ -69787,7 +69787,7 @@ end
   end)
 end
 
-ms.version = "4.3.3"
+ms.version = "4.3.4"
 
 function checkMSVersion()
   gitVerFile = getMudletHomeDir().."/latest.html"
