@@ -57461,6 +57461,34 @@ msWeapons()</script>
 									<regex>^ms weapons$</regex>
 								</Alias>
 								<Alias isActive="yes" isFolder="no">
+									<name>Weapons Default</name>
+									<script>-- ms swd: put every weapon name in ms.save back to MS's default
+local weapons = {
+  "longsword", "broadsword", "shortsword", "scimitar", "claymore", "sabre", "battleaxe", "handaxe",
+  "club", "dagger", "dirk", "flail", "mace", "javelin", "glaive", "halberd", "morning star", "spear",
+  "warhammer", "trident", "whip", "bardiche", "daegger", "quarterstaff", "shield", "bow",
+  "flintlock", "blunderbuss", "belcher", "sitara"
+}
+
+msSaveDefault()
+local changed = 0
+for _, w in ipairs(weapons) do
+  local def = ms.defaultSave[w]
+  if def ~= nil and ms.save[w] ~= def then
+    sys("&lt;green&gt;"..w) cecho("&lt;snow&gt;"..tostring(ms.save[w]).." &lt;grey&gt;-&gt; &lt;yellow&gt;"..def.."\n")
+    ms.save[w] = def
+    changed = changed + 1
+  end
+end
+
+table.save(getMudletHomeDir().."/mssave.lua", ms.save)
+sys("&lt;green&gt;MS Weapons")
+cecho("&lt;snow&gt;Reset to defaults ("..changed.." changed) and saved.\n")</script>
+									<command></command>
+									<packageName></packageName>
+									<regex>^ms swd$</regex>
+								</Alias>
+								<Alias isActive="yes" isFolder="no">
 									<name>Setup</name>
 									<script>sys("&lt;green&gt;MS") cecho("&lt;snow&gt;Initiating setup...")
 registerAnonymousEventHandler("sysDataSendRequest", "msSetup")
@@ -69759,7 +69787,7 @@ end
   end)
 end
 
-ms.version = "4.3.2"
+ms.version = "4.3.3"
 
 function checkMSVersion()
   gitVerFile = getMudletHomeDir().."/latest.html"
@@ -70220,6 +70248,8 @@ sys("&lt;SteelBlue&gt;Weapons")
   echoHelp("To quickly set a weapon ID, use &lt;green&gt;ms set &lt;weapon_type&gt; &lt;id#&gt;")
   echoHelp("Examples: &lt;green&gt;ms set longsword longsword1234")
   echoHelp("          &lt;green&gt;ms set shield shield5678")
+  echoHelp("ms swd", "cmd")
+  echoHelp("Set all 30 weapon names back to the MS defaults (dirk, shield, morningstar...) and save")
   nl()
 sys("&lt;SteelBlue&gt;Misc")
   echoHelp("t &lt;target&gt;", "cmd")
