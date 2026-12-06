@@ -21508,7 +21508,7 @@ phantomel = ""</script>
 									</regexCodePropertyList>
 								</Trigger>
 							</TriggerGroup>
-							<TriggerGroup isActive="yes" isFolder="yes" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
+							<TriggerGroup isActive="no" isFolder="yes" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
 								<name>Deathknight</name>
 								<script></script>
 								<triggerType>0</triggerType>
@@ -50088,7 +50088,7 @@ send("queue eqbal "..quickdraw(ms.save["dirk"], ms.save["shield"]))</script>
 										<regex>^sud (\w+)$</regex>
 									</Alias>
 								</AliasGroup>
-								<AliasGroup isActive="yes" isFolder="yes">
+								<AliasGroup isActive="no" isFolder="yes">
 									<name>Deathknight</name>
 									<script></script>
 									<command></command>
@@ -69787,7 +69787,7 @@ end
   end)
 end
 
-ms.version = "4.3.4"
+ms.version = "4.3.5"
 
 function checkMSVersion()
   gitVerFile = getMudletHomeDir().."/latest.html"
