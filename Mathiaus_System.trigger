@@ -58086,21 +58086,23 @@ else
   end
   
   local ingot_amount = ms.smithing.ingots[smith_item]
+  local heavy_extra = 0
   
-  if matches[3] then
-    if matches[3]:find("heavy") then 
-      ingot_amount = ingot_amount + 2
-    end
+  --heavy uses 2 more ingots off the forge, on top of the regular amount
+  if matches[3] and matches[3]:lower():find("heavy") then 
+    heavy_extra = 2
   end
   
   if ms.save["crystehl"] and table.contains(ms.smithing.weapons, smith_item) then 
     ingot_amount = ingot_amount - 1
     send("queue eqbal add "..tostring(ingot_amount).." "..ms.save["ingot_type"].." to forge")
     send("queue eqbal add 1 crystehl to forge")
+    if heavy_extra &gt; 0 then send("queue eqbal add "..tostring(heavy_extra).." "..ms.save["ingot_type"].." to forge") end
     send("queue eqbal smith for "..smith_item.." "..tostring(ingot_amount).." "..ms.save["ingot_type"].." 1 crystehl")
     send("queue eqbal smith "..(matches[3] or ''))
   else
     send("queue eqbal add "..tostring(ingot_amount).." "..ms.save["ingot_type"].." to forge")
+    if heavy_extra &gt; 0 then send("queue eqbal add "..tostring(heavy_extra).." "..ms.save["ingot_type"].." to forge") end
     send("queue eqbal smith for "..smith_item.." "..tostring(ingot_amount).." "..ms.save["ingot_type"])
     send("queue eqbal smith "..(matches[3] or ''))
   end
@@ -69787,7 +69789,7 @@ end
   end)
 end
 
-ms.version = "4.3.6"
+ms.version = "4.3.7"
 
 function checkMSVersion()
   gitVerFile = getMudletHomeDir().."/latest.html"
