@@ -14772,7 +14772,7 @@ end
 							</Trigger>
 							<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
 								<name>Dash Toggle Off/Followed</name>
-								<script>expandAlias("mc dash off")</script>
+								<script>expandAlias("mconfig dash off")</script>
 								<triggerType>0</triggerType>
 								<conditonLineDelta>0</conditonLineDelta>
 								<mStayOpen>0</mStayOpen>
@@ -14792,7 +14792,7 @@ end
 							</Trigger>
 							<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
 								<name>Dash Toggle On/Unfollow</name>
-								<script>expandAlias("mc dash on")</script>
+								<script>expandAlias("mconfig dash on")</script>
 								<triggerType>0</triggerType>
 								<conditonLineDelta>0</conditonLineDelta>
 								<mStayOpen>0</mStayOpen>
@@ -62702,7 +62702,12 @@ ms.defCheck = {
   resnum = tonumber(24)
   yothed = false
   varaye = false
+  -- New target: assume rebounding is up until we see it drop. Only for classes whose strip attack
+  -- reports "nothing there" and so clears a wrong guess; the others go by what has been seen.
   rb = (ms.rbUp and ms.rbUp[target]) or false
+  for _, c in ipairs({"Deathknight", "Runeguard", "Templar", "Assassin", "Renegade", "Amazon"}) do
+    if ms.class and ms.class[c] then rb = true end
+  end
   shield = false
   cl = false
   dnote = "ta"
@@ -69832,7 +69837,7 @@ end
   end)
 end
 
-ms.version = "4.4.3"
+ms.version = "4.4.4"
 
 function checkMSVersion()
   gitVerFile = getMudletHomeDir().."/latest.html"
