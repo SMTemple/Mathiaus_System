@@ -1547,7 +1547,7 @@ enableTrigger("Map Exits")
 dead = false
 roomList()
 indoors = false
-if ll then send("ll", false) end
+if ll then send("leylines", false) end
 move = ""
 exitList = {}
 inguzGround = false
@@ -1799,7 +1799,7 @@ showpeople()</script>
 							<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
 								<name>Room not mapped</name>
 								<script>enableTrigger("Map Exits")
-if ll then send("ll") end
+if ll then send("leylines") end
 move = ""
 belch = false
 bloodworms = false
@@ -3898,7 +3898,7 @@ fecho("MS", "Mining Statue", "DONE")</script>
 						<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
 							<name>Altar Fingerprick</name>
 							<script>send("sect altar action perform sightlessaccept "..matches[2])
-tempTimer(10, [[send("sl3")]])</script>
+tempTimer(10, [[send("sect altar action perform sightlessend")]])</script>
 							<triggerType>0</triggerType>
 							<conditonLineDelta>0</conditonLineDelta>
 							<mStayOpen>0</mStayOpen>
@@ -4605,7 +4605,7 @@ enableTrigger("ccPrompt")</script>
 						<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
 							<name>Favour</name>
 							<script>if table.contains(ms.allies, matches[2]) and healing then
-	send("sv "..matches[2])
+	send("sect highfavour "..matches[2].." 2 hours")
 else
 	send("tell "..matches[2].." only for allies, goofball.")
 end</script>
@@ -7158,7 +7158,7 @@ if creature:find("wickerman") then bash = true end
 						<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
 							<name>Turn on Autocuring</name>
 							<script>if healing then
-	send("acon", false)
+	send("autocuring on", false)
 end</script>
 							<triggerType>0</triggerType>
 							<conditonLineDelta>0</conditonLineDelta>
@@ -8537,7 +8537,7 @@ if radiance then
 healing = false
 redosongs = false
 -- cpnh()
-send("acof", false)
+send("autocuring off", false)
 if ms.class["Bard"] then send("sketchlink engage "..radtarget..""..s.."hum yoth "..radtarget..""..s.."queue eqbal hum kantae "..radtarget) 
 elseif ms.class["Mage"] then send("cast submersion at "..radtarget)
 elseif ms.class["Diabolist"] then send("eliminate "..radtarget)
@@ -9158,7 +9158,7 @@ expandAlias("0", false)</script>
 							<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
 								<name>Acc</name>
 								<script>if matches[1]:find("JOUST") then
-	send("amof")
+	send("autocuring mass off")
 	send("dismount"..s.."mount "..mount..""..s..""..quickdraw(ms.save["lance"], ms.save["shield"])..""..s.."get 1000 gold from "..ms.save["pack"]..""..s.."accept joust "..matches[2])
   nl = tonumber(0)
 else
@@ -21684,8 +21684,8 @@ if not healing then heal() end</script>
 										<script>deleteLine()
 fecho("Necromancy", "Gravehands", "DOWN") 
 gravehands = false
-if gmcp.Room.Info.num == 7815 then send("gh")
-elseif healing and ebal and bbal then send("gh")
+if gmcp.Room.Info.num == 7815 then send("queue eqbal summon hands of the grave")
+elseif healing and ebal and bbal then send("queue eqbal summon hands of the grave")
 end</script>
 										<triggerType>0</triggerType>
 										<conditonLineDelta>0</conditonLineDelta>
@@ -23050,7 +23050,7 @@ if healing and #ms.afflictions &gt;= 3 then send("focus cadmus") end</script>
 										<name>Doppleganger Slain</name>
 										<script>if matches[2]:find(gmcp.Char.Name.name) and not bash then
 	sys("Doppleganger") cecho("&lt;red&gt;Doppleganger Slain")
-	send("smp")
+	send("queue eqbal summon piridon")
 end</script>
 										<triggerType>0</triggerType>
 										<conditonLineDelta>0</conditonLineDelta>
@@ -23201,7 +23201,7 @@ end</script>
 									</Trigger>
 									<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
 										<name>Doppleganger Recall</name>
-										<script>if healing and not bash then send("smp") end</script>
+										<script>if healing and not bash then send("queue eqbal summon piridon") end</script>
 										<triggerType>0</triggerType>
 										<conditonLineDelta>0</conditonLineDelta>
 										<mStayOpen>0</mStayOpen>
@@ -50281,7 +50281,7 @@ end</script>
       elseif atk1 == "reave" or atk2 == "reave" then
         if eng:find("soulstorm") and ms.afflicted["stupidity"] == "notaff" then ms.dk.affs[2] = "aconite" end
 					qdw = quickdraw(ms.save["battleaxe"], ms.save["shield"])
-					matk = "lns"..s.."wm "..atk1.." "..atk2.." "..target.." "..ms.dk.affs[1].." "..ms.dk.affs[2]
+					matk = "lionstance"..s.."wm "..atk1.." "..atk2.." "..target.." "..ms.dk.affs[1].." "..ms.dk.affs[2]
 			else
         if eng:find("soulstorm") and ms.afflicted["stupidity"] == "notaff" then ms.dk.affs[2] = "aconite" end
 					qdw = quickdraw(ms.save["claymore"])
@@ -50354,7 +50354,7 @@ end</script>
       elseif atk1 == "reave" or atk2 == "reave" then
         -- if eng:find("soulstorm") and ms.afflicted["stupidity"] == "notaff" then ms.dk.affs[2] = "aconite" end
 					qdw = quickdraw(ms.save["battleaxe"], ms.save["shield"])
-					matk = "lns"..s.."wm "..atk1.." "..atk2.." "..target.." "..ms.dk.affs[1].." "..ms.dk.affs[2]
+					matk = "lionstance"..s.."wm "..atk1.." "..atk2.." "..target.." "..ms.dk.affs[1].." "..ms.dk.affs[2]
 			else
         if eng:find("soulstorm") and ms.afflicted["stupidity"] == "notaff" then ms.dk.affs[2] = "aconite" end
 					qdw = quickdraw(ms.save["claymore"])
@@ -52154,7 +52154,7 @@ end</script>
       elseif not rb and not shield and (ms.afflicted["hemotoxin"] == "aff" or pbob) and ms.afflicted["asthma"] == "aff" and (ms.afflicted["numbness"] == "aff" or ms.afflicted["paralysis"] == "aff") and ms.afflicted["slickness"] == "aff" and ms.afflicted["crippled right arm"] == "notaff" and ms.afflicted["crippled left arm"] == "notaff" and not table.contains(ms.afflictions, "clumsiness") then
           matk = "wm "..atk1.." "..atk2.." "..target.." benzene benzene"
 			else
-					matk = "lns"..s.."wm "..atk1.." "..atk2.." "..target.." "..ms.rg.affs[1].." "..ms.rg.affs[2]
+					matk = "lionstance"..s.."wm "..atk1.." "..atk2.." "..target.." "..ms.rg.affs[1].." "..ms.rg.affs[2]
 			end
 		end
     --
@@ -52232,7 +52232,7 @@ end</script>
       elseif atk1 == "reave" or atk2 == "reave" then
         -- if eng:find("soulstorm") and ms.afflicted["stupidity"] == "notaff" then ms.dk.affs[2] = "aconite" end
 					qdw = quickdraw(ms.save["battleaxe"], ms.save["shield"])
-					matk = "lns"..s.."wm "..atk1.." "..atk2.." "..target.." "..ms.dk.affs[1].." "..ms.dk.affs[2]
+					matk = "lionstance"..s.."wm "..atk1.." "..atk2.." "..target.." "..ms.dk.affs[1].." "..ms.dk.affs[2]
 			else
         if eng:find("soulstorm") and ms.afflicted["stupidity"] == "notaff" then ms.dk.affs[2] = "aconite" end
 					qdw = quickdraw(ms.save["claymore"])
@@ -56950,7 +56950,7 @@ end</script>
 							<Alias isActive="yes" isFolder="no">
 								<name>Moradeim Travel</name>
 								<script>noheal()
-send("mf "..(matches[3] or target))</script>
+send("focus moradeim "..(matches[3] or target))</script>
 								<command></command>
 								<packageName></packageName>
 								<regex>^mf(\s(\w+))?$</regex>
@@ -62813,7 +62813,7 @@ msReset()
 
 sys("Priority") cecho("&lt;red&gt;Health")
 if mmp.game == "imperian" then
-  send("aph", false)
+  send("autocuring priority health", false)
   send("autocuring health 80"..s.."autocuring mana 75", false)
 end
 
@@ -69798,7 +69798,7 @@ end
   end)
 end
 
-ms.version = "4.4.0"
+ms.version = "4.4.1"
 
 function checkMSVersion()
   gitVerFile = getMudletHomeDir().."/latest.html"
@@ -80899,7 +80899,7 @@ end</script>
 healing = false
 redosongs = false
 cpnh()
-send("acof", false)
+send("autocuring off", false)
 if ms.class["Bard"] then
 send("sketchlink engage "..target..""..s.."hum chi yoth "..target..""..s.."queue eqbal hum kantae "..target)
 kantae = true
@@ -80908,7 +80908,7 @@ elseif ms.class["Diabolist"] then
 healing = false
 redosongs = false
 -- cpnh()
-send("acof", false)
+send("autocuring off", false)
 	send("queue eqbal trace wall ground")
 	send("queue eqbal "..quickdraw("100445", ms.save["shield"])..""..s.."throw statue at ground")
 	send("queue eqbal "..quickdraw(ms.save["daegger"], ms.save["shield"])..""..s.."demon catharsis "..target)
@@ -80924,7 +80924,7 @@ end
 							<script>healing = false
 redosongs = false
 -- cpnh()
-send("acof", false)
+send("autocuring off", false)
 if ms.class["Bard"] then
 	if not yothed then
 	send("hum chi yoth "..target..""..s.."queue eqbal hum kantae "..target)
@@ -81009,7 +81009,7 @@ end
 if ms.class["Diabolist"] and lich and not fiend then send("carve pentagram on body"..s.."queue eqbal summon nightmare")
 elseif ms.class["Diabolist"] and ghast and not fiend then send("carve pentagram on body"..s.."queue eqbal summon daemonite")
 elseif ms.class["Diabolist"] and (wight or ghoul) and not fiend then send("carve pentagram on body"..s.."queue eqbal summon daemonite")
-elseif ms.class["Diabolist"] and not gravehands then send("gh")
+elseif ms.class["Diabolist"] and not gravehands then send("queue eqbal summon hands of the grave")
 elseif ms.class["Diabolist"] and not bloodworms then send("queue eqbal summon bloodworms")
 end</script>
 							<command></command>
