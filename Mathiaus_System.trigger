@@ -7627,7 +7627,9 @@ critx = 0</script>
 							</Trigger>
 							<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
 								<name>Rebounding</name>
-								<script>if matches[2]:find(target) then 
+								<script>ms.rbUp = ms.rbUp or {}
+if matches[2] then ms.rbUp[matches[2]:title()] = true end
+if matches[2]:find(target) then 
 deleteLine()
 sys(matches[2]) cecho("&lt;cyan&gt;RB Gained+ &lt;gold&gt;"..matches[2])
 rbHit = true
@@ -7660,9 +7662,12 @@ end</script>
 							</Trigger>
 							<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
 								<name>Rebounding</name>
-								<script>if matches[2]:find(target) then 
+								<script>local who = matches[2] or target
+ms.rbUp = ms.rbUp or {}
+ms.rbUp[who:title()] = nil
+if who:find(target) then 
 deleteLine()
-sys(matches[2]) cecho("&lt;red&gt;RB Lost- &lt;gold&gt;"..matches[2])
+sys(who) cecho("&lt;red&gt;RB Lost- &lt;gold&gt;"..who)
 rb = false
 rbhit = false
 engulf_tick = false
@@ -12322,7 +12327,8 @@ end</script>
 								<script>if matches[1]:find("shield") then shield = false
 elseif matches[1]:find("rebounding") then rb = false
 elseif matches[1]:find("nothing") then shield = false;rb = false;cw = false
-end</script>
+end
+if not rb and ms.rbUp then ms.rbUp[target] = nil end</script>
 								<triggerType>0</triggerType>
 								<conditonLineDelta>0</conditonLineDelta>
 								<mStayOpen>0</mStayOpen>
@@ -36266,7 +36272,7 @@ end</script>
 									<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
 										<name>Ranger Pierce Razed</name>
 										<script>if matches[3]:lower():find(target:lower(), 1, true) then
-  if matches[4] == "aura of rebounding" then rb = false else shield = false end
+  if matches[4] == "aura of rebounding" then rb = false;if ms.rbUp then ms.rbUp[target] = nil end else shield = false end
 end</script>
 										<triggerType>0</triggerType>
 										<conditonLineDelta>0</conditonLineDelta>
@@ -36687,7 +36693,7 @@ end</script>
 									</Trigger>
 									<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
 										<name>Amazon Pierce Nothing</name>
-										<script>if matches[3]:find(target) then rb = false; shield = false end</script>
+										<script>if matches[3]:find(target) then rb = false; shield = false; if ms.rbUp then ms.rbUp[target] = nil end end</script>
 										<triggerType>0</triggerType>
 										<conditonLineDelta>0</conditonLineDelta>
 										<mStayOpen>0</mStayOpen>
@@ -50309,7 +50315,7 @@ end</script>
 	dmgdsl = false
 	qdw = ""
 	ew()
-	bleed2DSL()
+	dkSllDSL()
 	plf()
 	qfront()
 
@@ -60819,7 +60825,7 @@ end
 								<script>function forceAtk(force)
 if healing and (pta or autoKill or force) then
 	if ms.class["Deathknight"] then 
-      if ms.save["group"] or ms.save["dmg"] or dmg then
+      if dmgdsl or ms.save["group"] or ms.save["dmg"] or dmg then
         expandAlias("dmg")
       elseif bleeddsl and ms.save["solo"] or afflict then
         expandAlias("sl")
@@ -62696,7 +62702,7 @@ ms.defCheck = {
   resnum = tonumber(24)
   yothed = false
   varaye = false
-  rb = false
+  rb = (ms.rbUp and ms.rbUp[target]) or false
   shield = false
   cl = false
   dnote = "ta"
@@ -62787,6 +62793,7 @@ ms.defCheck = {
   tbleed = tonumber(0)
   bleeddsl = false
   bleed2dsl = false
+  dmgdsl = false
   matk = ""
   eng = ""
   qdw = ""
@@ -65925,6 +65932,33 @@ function bleed2DSL() ms.dk.affs = {};atk1 = "";atk2 = ""
 			ewAtk = "enhance "..ms.save["longsword"].." with "..ms.ew[1].." "..ms.ew[2]
 		end
 	end
+end
+
+-- Deathknight sll route: bleed2DSL toxins, longsword first so soulquench can fire.
+-- The claymore finisher (200 health or less) is only used while soulquench is on cooldown.
+function dkSllDSL()
+  bleed2DSL()
+  if atk1 == "slash" and not soulquench then return end
+
+  -- soulquench goes on first when it is ready and the target is low enough for it to fire
+  if soulquench and hp &lt;= 65 then
+    for i = #ms.ew, 1, -1 do
+      if ms.ew[i] == "soulquench" then table.remove(ms.ew, i) end
+    end
+    table.insert(ms.ew, 1, "soulquench")
+  end
+
+  atk1 = "lacerate";atk2 = "lacerate"
+  if ms.afflicted["haemophilia"] == "notaff" and (ms.ew[1] == "teeth" or ms.ew[2] == "teeth") then atk2 = "shred" end
+  if rb and shield then atk1 = "raze";atk2 = "raze"
+  elseif rb or shield then atk1 = "raze"
+  end
+
+  if ms.ew[1] == ms.ew[2] then
+    ewAtk = "enhance "..ms.save["longsword"].." with "..ms.ew[1].." "..ms.ew[3]
+  else
+    ewAtk = "enhance "..ms.save["longsword"].." with "..ms.ew[1].." "..ms.ew[2]
+  end
 end
 
 function affsDSL() ms.dk.affs = {}
@@ -69798,7 +69832,7 @@ end
   end)
 end
 
-ms.version = "4.4.2"
+ms.version = "4.4.3"
 
 function checkMSVersion()
   gitVerFile = getMudletHomeDir().."/latest.html"
@@ -70733,7 +70767,11 @@ local worm = {
 }
 
 msHelp.more = {
-  Deathknight = knight,
+  Deathknight = {
+    knight[1],
+    {"sll", "Longsword attack, soulquench first. Claymore slashes when your target is low and soulquench is on cooldown"},
+    knight[3],
+  },
   Runeguard = knight,
   Assassin = worm,
   Renegade = worm,
