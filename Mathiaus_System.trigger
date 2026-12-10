@@ -46813,6 +46813,12 @@ echo("\nAllies: "..#ms.allies)</script>
 else
 	chkd = target
 end
+if not chkd or chkd == "" or chkd:lower() == "none" then
+	chkd = ""
+	classCheck = false
+	sys("Check") cecho("&lt;snow&gt;No target set. Try &lt;green&gt;chk name")
+	return
+end
 sysFile = getMudletHomeDir().."/"..chkd..".json"
 pageFile = "https://api."..mmp.game..".com/characters/"..chkd..".json"
 
@@ -57770,7 +57776,7 @@ end</script>
     ms.update = ms.save
     sys("MS Update") cecho("Updating system settings...")
     ms.save = table.update(ms.defaultSave, ms.update)
-    sys("MS Update") cecho("&lt;green&gt;System settings update successful!")</script>
+    sys("MS Update") cecho("&lt;green&gt;System settings update successful!\n")</script>
 									<command></command>
 									<packageName></packageName>
 									<regex>^ms update$</regex>
@@ -58031,6 +58037,13 @@ end</script>
 								<command></command>
 								<packageName></packageName>
 								<regex>^ms install new package(?: (confirm))?$</regex>
+							</Alias>
+							<Alias isActive="yes" isFolder="no">
+								<name>Install Updated MS (no confirm)</name>
+								<script>installMS()</script>
+								<command></command>
+								<packageName></packageName>
+								<regex>^ms install (?:force|confirm)$</regex>
 							</Alias>
 							<Alias isActive="yes" isFolder="no">
 								<name>Wingshield Toggle</name>
@@ -60259,7 +60272,9 @@ if ms.allies == nil then
 end
 if fbs == nil then fbs = false end
 if fbt == nil then fbt = "" end
-function chkp()
+function chkp(_, filename)
+    -- sysDownloadDone fires for every download (version check, maps), so only handle our own file
+    if chkd ~= "" and filename and not filename:find("/"..chkd..".json", 1, true) then return end
     if chkd ~= "" then
         local filePath = getMudletHomeDir().."/"..chkd..".json"
         local file = io.open(filePath, "r")
@@ -61402,7 +61417,7 @@ end</script>
     ms.update = ms.save
     sys("MS Update") cecho("Updating system settings...")
     ms.save = table.update(ms.defaultSave, ms.update)
-    sys("MS Update") cecho("&lt;green&gt;System settings update successful!")
+    sys("MS Update") cecho("&lt;green&gt;System settings update successful!\n")
   end
 end
 
@@ -69784,14 +69799,14 @@ end
   -- Deferred via temp timer: temp timers belong to the profile, not the
   -- package, so this code survives uninstallPackage instead of being
   -- destroyed mid-execution (which crashes Mudlet).
-  sys("Mathiaus' System") cecho("Reinstalling MS in 2 seconds...")
+  sys("Mathiaus' System") cecho("Reinstalling MS in 2 seconds...\n")
   tempTimer(2, function()
     uninstallPackage("Mathiaus_System")
     installPackage("https://raw.githubusercontent.com/SMTemple/Mathiaus_System/main/Mathiaus_System.trigger")
   end)
 end
 
-ms.version = "4.3.8"
+ms.version = "4.3.9"
 
 function checkMSVersion()
   gitVerFile = getMudletHomeDir().."/latest.html"
@@ -70182,6 +70197,8 @@ sys("&lt;SteelBlue&gt;New User")
   echoHelp("Reset settings to default")
   echoHelp("ms install new package", "cmd")
   echoHelp("Reinstall Mathiaus' System from github with the lastest version.")
+  echoHelp("ms install force", "cmd")
+  echoHelp("Reinstall right away, without the confirm step. Use &lt;green&gt;ms save&lt;snow&gt; first")
   echoHelp("ms version", "cmd")
   echoHelp("Show your installed version and whether it is up to date")
   nl()
