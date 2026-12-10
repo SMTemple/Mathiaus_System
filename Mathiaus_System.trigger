@@ -69798,7 +69798,7 @@ end
   end)
 end
 
-ms.version = "4.4.1"
+ms.version = "4.4.2"
 
 function checkMSVersion()
   gitVerFile = getMudletHomeDir().."/latest.html"
@@ -69873,6 +69873,16 @@ function msHelp.width()
   return math.max(70, math.min(wrap, 120)) - 2
 end
 
+-- Puts the descriptions just past the longest command, so there is no wide gap
+function msHelp.fit(rows)
+  local longest = 12
+  for _, row in ipairs(rows) do
+    local len = #msHelp.plain(row.cmd or "")
+    if len &lt;= 28 and len &gt; longest then longest = len end
+  end
+  msHelp.col = longest + 6
+end
+
 -- What a click puts on the command line: the command up to its first blank to fill in
 function msHelp.typed(cmd)
   local out = {}
@@ -69930,9 +69940,11 @@ function echoHelp(text, type)
   if msHelp.capture then
     local rows = msHelp.capture
     if type then
-      rows[#rows + 1] = {cmd = text, desc = "", key = type == "key"}
+      rows[#rows + 1] = {cmd = text, desc = "", lines = {}, key = type == "key", section = rows.section}
     elseif #rows &gt; 0 then
-      rows[#rows].desc = (rows[#rows].desc .. " " .. text):match("^%s*(.-)%s*$")
+      local row = rows[#rows]
+      row.lines[#row.lines + 1] = text
+      row.desc = (row.desc .. " " .. text):match("^%s*(.-)%s*$")
     end
     return
   end
@@ -69957,6 +69969,11 @@ function msHelp.class()
   if table.contains(profs, class) then return class end
 end
 
+function msHelp.me()
+  local status = gmcp and gmcp.Char and gmcp.Char.Status
+  return status and status.name or "Bob"
+end
+
 function msHelp.footer()
   cecho("\n\n &lt;DimGrey&gt;Back to the menu: click ") msHelp.open("ms")
   cecho("&lt;DimGrey&gt;   Find a command: ") msHelp.link("ms search &lt;word&gt;")
@@ -69964,7 +69981,7 @@ function msHelp.footer()
 end
 
 function msHelp.header(title, blurb)
-  cecho("\n\n &lt;SteelBlue&gt;" .. title .. (blurb and "&lt;DimGrey&gt;  " .. blurb or ""))
+  cecho("\n &lt;SteelBlue&gt;" .. title .. (blurb and "&lt;DimGrey&gt;  " .. blurb or ""))
 end
 
 function msHelp.state(row)
@@ -69979,6 +69996,11 @@ end
 
 -- Prints one page. In capture mode echoHelp collects the rows for the search instead.
 function msHelp.rows(page)
+  if not msHelp.capture then
+    msHelp.fit(msHelp.collect(function() msHelp.rows(page) end))
+    local first = page.rows[1]
+    if first.note or #first &gt; 1 then cecho("\n") end
+  end
   for _, row in ipairs(page.rows) do
     if row.note then
       if not msHelp.capture then cecho("\n   &lt;snow&gt;" .. row.note) end
@@ -70007,8 +70029,23 @@ function msHelp.find(name)
   end
 end
 
+function msHelp.classRows(class)
+  local rows = msHelp.collect(function() helpProf(class) end)
+  msHelp.fit(rows)
+  local section
+  for _, row in ipairs(rows) do
+    if row.section ~= section then
+      section = row.section
+      cecho("\n\n &lt;SteelBlue&gt;" .. section)
+    end
+    echoHelp(row.cmd, row.key and "key" or "cmd")
+    for _, line in ipairs(row.lines) do echoHelp(line) end
+  end
+end
+
 function msHelp.classPage(class)
-  helpProf(class)
+  msHelp.header(class:title(), "Attacks and commands for this class")
+  msHelp.classRows(class)
   msHelp.footer()
 end
 
@@ -70016,11 +70053,12 @@ end
 function helpSetup()
   local class = msHelp.class()
   local route = ms.save["group"] and "group" or ms.save["dmg"] and "damage" or "solo"
-  cecho("\n\n &lt;SteelBlue&gt;Mathiaus' System " .. ms.version)
+  cecho("\n &lt;SteelBlue&gt;Mathiaus' System " .. ms.version)
   cecho("&lt;DimGrey&gt;   Class: &lt;snow&gt;" .. (class or "unknown") .. "&lt;DimGrey&gt;   Route: &lt;snow&gt;" .. route
     .. "&lt;DimGrey&gt;   Target: &lt;snow&gt;" .. tostring(target or "None"))
   cecho("\n &lt;snow&gt;Click a topic to open it. Click a command to type it for you, then press Enter.")
   cecho("\n &lt;snow&gt;Put your own word in place of anything like &lt;yellow&gt;&lt;name&gt;&lt;snow&gt;. You can leave out anything in &lt;yellow&gt;[ ]&lt;snow&gt;.")
+  msHelp.fit({{cmd = "ms search &lt;word&gt;"}})
   local group
   local function topic(cmd, text)
     cecho("\n   ") msHelp.open(cmd) msHelp.text(text, 3 + #cmd)
@@ -70045,9 +70083,13 @@ function msHelp.all()
   for _, page in ipairs(msHelp.pages) do
     msHelp.header(page.title, page.blurb)
     msHelp.rows(page)
+    cecho("\n")
   end
   local class = msHelp.class()
-  if class then helpProf(class) end
+  if class then
+    msHelp.header(class, "Attacks and commands for your class")
+    msHelp.classRows(class)
+  end
   msHelp.footer()
 end
 
@@ -70056,7 +70098,7 @@ function msHelp.collect(show)
   local keep = {sys = sys, cecho = cecho, nl = nl}
   local none = function() end
   msHelp.capture = {}
-  sys, cecho, nl = none, none, none
+  sys, cecho, nl = function(name) msHelp.capture.section = msHelp.plain(name) end, none, none
   local ok, err = pcall(show)
   sys, cecho, nl = keep.sys, keep.cecho, keep.nl
   local rows = msHelp.capture
@@ -70213,13 +70255,19 @@ function msHelp.search(text)
     return
   end
   msHelp.header("Search: " .. text, total .. (total == 1 and " command" or " commands"))
-  local others = {}
+  local others, all = {}, {}
+  for _, hit in ipairs(found) do
+    if not hit.place.other or hit.named &gt; 0 then
+      for _, row in ipairs(hit.rows) do all[#all + 1] = row end
+    end
+  end
+  msHelp.fit(all)
   for _, hit in ipairs(found) do
     if hit.place.other and hit.named == 0 then
       others[#others + 1] = hit
     else
       local most = (#found == 1 or #hit.rows &lt;= 12) and #hit.rows or 10
-      cecho("\n\n &lt;SteelBlue&gt;" .. hit.place.title .. "  ") msHelp.open(hit.place.cmd)
+      cecho("\n\n &lt;SteelBlue&gt;" .. hit.place.title .. "&lt;DimGrey&gt;   see all: ") msHelp.open(hit.place.cmd)
       for i = 1, most do
         local row = hit.rows[i]
         echoHelp(row.cmd, row.key and "key" or "cmd")
@@ -70773,10 +70821,7 @@ msHelp.more = {
 function msHelp.moreRows(class)
   local rows = msHelp.more[class:title()]
   if not rows then return end
-  if not msHelp.capture then
-    sys("&lt;SteelBlue&gt;More commands")
-    msHelp.pending = false
-  end
+  sys("&lt;SteelBlue&gt;More commands")
   msHelp.rows({rows = rows})
 end
 
@@ -71136,7 +71181,7 @@ sys("&lt;SteelBlue&gt;Combat Functions")
 sys("&lt;SteelBlue&gt;Curses")
   echoHelp("csm|csh [&lt;selected_target&gt;]", "cmd")
   echoHelp("Steal health or mana from current or selected target")
-  echoHelp("Example: &lt;green&gt;csm &lt;snow&gt;or &lt;green&gt;csh "..gmcp.Char.Status.name)
+  echoHelp("Example: &lt;green&gt;csm &lt;snow&gt;or &lt;green&gt;csh "..msHelp.me())
   nl()
 sys("&lt;SteelBlue&gt;Bonecasting")
   echoHelp("hl", "cmd")
@@ -71509,7 +71554,7 @@ sys("&lt;SteelBlue&gt;Enslavery")
 	echoHelp("dp[f|w|c|l|h] [&lt;select_target&gt;]", "cmd")
 	echoHelp("Send doppleganger to attack current or select target")
 	echoHelp("Moves are: flash, warpaura, cleanseaura, heave, and lust")
-	echoHelp(f"Examples: &lt;green&gt;dpw {gmcp.Char.Status.name}&lt;snow&gt;, &lt;green&gt;dpf&lt;snow&gt;, &lt;green&gt;dpl")
+	echoHelp(f"Examples: &lt;green&gt;dpw {msHelp.me()}&lt;snow&gt;, &lt;green&gt;dpf&lt;snow&gt;, &lt;green&gt;dpl")
 	echoHelp("dt [&lt;target&gt;]", "cmd")
 	echoHelp("Toggles auto-fling for crowd control. &lt;green&gt;dt &lt;snow&gt;toggles this off")
 	echoHelp("sum[a|l|b|d|r|e|g|s]", "cmd")
@@ -71764,7 +71809,7 @@ sys("&lt;SteelBlue&gt;Fayth")
 	echoHelp("srp [&lt;selected_target&gt;]", "cmd")
 	echoHelp("Cause panic (fear) in selected or current target")
 	echoHelp("ms(rl|ra|ll|la) [&lt;selected_target&gt;]", "cmd")
-	echoHelp("Mace smash the limb of main or optional target. Ex: &lt;green&gt;msra "..gmcp.Char.Status.name)
+	echoHelp("Mace smash the limb of main or optional target. Ex: &lt;green&gt;msra "..msHelp.me())
 	echoHelp("srr", "cmd")
 	echoHelp("Rest your seraph and their active powers")
 	echoHelp("hh", "cmd")
