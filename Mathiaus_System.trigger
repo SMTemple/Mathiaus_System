@@ -48400,12 +48400,14 @@ end
 	send("queue eqbal top freeze "..matches[2].." "..matches[3])
 elseif matches[2] then
 	send("queue eqbal top freeze "..matches[2])
-else
+elseif player then
 	send("queue eqbal top freeze "..player)
+else
+	sys("&lt;cyan&gt;Freeze Target") cecho("&lt;snow&gt;Not set. Type &lt;green&gt;sft name &lt;snow&gt;first")
 end</script>
 								<command></command>
 								<packageName></packageName>
-								<regex>^fz ?(\w+) ?(\w+)?$</regex>
+								<regex>^fz(?: ?(\w+))?(?: (\w+))?$</regex>
 							</Alias>
 							<Alias isActive="yes" isFolder="no">
 								<name>Set Freeze Target</name>
@@ -50948,7 +50950,7 @@ elseif healing then
 			atk = "invoke cleanseaura "..target..""..s..""..ul
 		end
 	elseif death &gt;= 7 then
-		atk = ul""..s.."fling death at "..target
+		atk = ul..""..s.."fling death at "..target
 	elseif (reflection or dispel) and death &lt; 7 then
 		atk = "rub death on "..target
 	elseif ms.afflicted["madness"] == "aff" then
@@ -57306,50 +57308,24 @@ end</script>
 							<regex></regex>
 							<Alias isActive="yes" isFolder="no">
 								<name>Ms Help Alias</name>
-								<script>if matches[2] == nil or matches[2]:lower() == "help" then
-  helpSetup()
-elseif matches[2]:lower() == "misc" then
-  helpMisc()
-elseif matches[2]:lower() == "combat" then
-  helpCombat()
-elseif matches[2]:lower() == "toggles" then
-  helpToggles()
-elseif matches[2]:lower() == "allies" then
-  helpAllies()
-elseif matches[2]:lower() == "hunting" then
-  helpHunting()
-elseif matches[2]:lower() == "ui" then
-  helpUI()
-elseif matches[2]:lower() == "index" then
-  helpCombat()
-  helpToggles()
-  helpProf(matches[2])
-  helpAllies()
-  helpHunting()
-  helpSmithing()
-  helpUI()
-  helpMisc()
-elseif table.contains(profs, matches[2]:title()) then
-  helpProf(matches[2])
-elseif matches[2]:lower() == "save" then
+								<script>local word = (matches[2] or ""):lower()
+if word == "save" then
   sys("&lt;green&gt;MS") cecho("Saving Settings...")
   table.save(getMudletHomeDir().."/mssave.lua", ms.save)
     if #ms.allies &gt; 0 then 
      table.save(getMudletHomeDir().."/msallies.lua", ms.allies)
     end
   sys("&lt;green&gt;MS") cecho("&lt;green&gt;Successfully Saved!\n")
-elseif matches[2]:lower() == "load" then
+elseif word == "load" then
   sys("&lt;green&gt;MS") cecho("Loading Settings...")
   table.load(getMudletHomeDir().."/mssave.lua", ms.save)
   sys("&lt;green&gt;MS") cecho("&lt;green&gt;Loading Successful!\n")
-elseif matches[2]:lower() == "smithing" then
-  helpSmithing()
-elseif matches[2]:lower() == "curing" then
+elseif word == "curing" then
   msCuringStatus()
-elseif matches[2]:lower() == "version" then
+elseif word == "version" then
   checkMSVersion()
-else
-  sys("&lt;DimGray&gt;MS Command") cecho("&lt;DimGray&gt;"..matches[2])
+elseif not table.contains(msHelp.commands, word) then
+  msHelp.go(word)
 end
 
 if ms.save["firstTime"] then
@@ -57358,6 +57334,20 @@ end</script>
 								<command></command>
 								<packageName></packageName>
 								<regex>^ms(?: (\w+))?$</regex>
+							</Alias>
+							<Alias isActive="yes" isFolder="no">
+								<name>MS Search</name>
+								<script>msHelp.search(matches[2])</script>
+								<command></command>
+								<packageName></packageName>
+								<regex>^ms (?:search|find) (.+)$</regex>
+							</Alias>
+							<Alias isActive="yes" isFolder="no">
+								<name>MS Help Topic</name>
+								<script>msHelp.go(matches[2])</script>
+								<command></command>
+								<packageName></packageName>
+								<regex>^ms help (.+)$</regex>
 							</Alias>
 							<Alias isActive="yes" isFolder="no">
 								<name>MS Curing</name>
@@ -57400,10 +57390,11 @@ end</script>
 								</Alias>
 								<Alias isActive="yes" isFolder="no">
 									<name>Def Modify</name>
-									<script>if imperian then
-  local prof_class = gmcp.Char.Status.prof:lower()
+									<script>local prof_class = ""
+if imperian then
+  prof_class = gmcp.Char.Status.prof:lower()
 elseif aetolia then
-  local prof_class = gmcp.Char.Status.class:lower()
+  prof_class = gmcp.Char.Status.class:lower()
 end
 if matches[3] then
   for class, skills in pairs(ms.save["deflist"]) do
@@ -57746,10 +57737,11 @@ statc()</script>
 								</Alias>
 								<Alias isActive="yes" isFolder="no">
 									<name>List Class defs</name>
-									<script>if imperian then
-  local prof_class = gmcp.Char.Status.prof:lower()
+									<script>local prof_class = ""
+if imperian then
+  prof_class = gmcp.Char.Status.prof:lower()
 elseif aetolia then
-  local prof_class = gmcp.Char.Status.class:lower()
+  prof_class = gmcp.Char.Status.class:lower()
 end
 sys("&lt;yellow&gt;MS Deflist") cecho("&lt;green&gt;def &lt;yellow&gt; is set to autodef these skills:\n")
 for defName, v in pairs(ms.save["deflist"]["general"]) do
@@ -58136,10 +58128,10 @@ end</script>
 							</Alias>
 							<Alias isActive="yes" isFolder="no">
 								<name>Toggle Crystehl</name>
-								<script>if ms.save["crystehl"] or matches[2] == "off" then
+								<script>if matches[2] == "off" or (not matches[2] and ms.save["crystehl"]) then
   ms.save["crystehl"] = false
   sys("&lt;red&gt;MS Crystehl") cecho("&lt;snow&gt;You will no longer use crystehl while forging weapons")
-elseif matches[2] == "on" or not ms.save["crystehl"] then
+else
   ms.save["crystehl"] = true
   sys("&lt;green&gt;MS Crystehl") cecho("&lt;snow&gt;You will use crystehl while forging weapons")
 end</script>
@@ -69806,7 +69798,7 @@ end
   end)
 end
 
-ms.version = "4.3.9"
+ms.version = "4.4.0"
 
 function checkMSVersion()
   gitVerFile = getMudletHomeDir().."/latest.html"
@@ -69859,19 +69851,936 @@ registerAnonymousEventHandler("sysDownloadError", "ms_version_failed")</script>
 								<Script isActive="yes" isFolder="no">
 									<name>Help Script</name>
 									<packageName></packageName>
-									<script>cmdTab = string.rep(" ", 6)
-infoTab = string.rep(" ", 9)
+									<script>-- MS help system
+--   ms                  topic menu
+--   ms &lt;topic&gt;          one page (the pages are the tables in msHelp.pages below)
+--   ms search &lt;words&gt;   looks through every page, class pages included
+-- To document a command, add a {"command", "what it does"} row to a page.
+-- The menu, the page and the search all read the same rows.
+msHelp = {col = 30, pending = false, capture = nil}
+
 function nl() echo("\n") end
-function echoHelp(string, type)
-  if type == "ms" then
-    cecho(f"\n{cmdTab}&lt;green&gt;ms {string}")
-  elseif type == "cmd" then
-    cecho(f"\n{cmdTab}&lt;green&gt;{string}")
+
+-- Text without its colour tags. &lt;target&gt; and other placeholders stay.
+function msHelp.plain(text)
+  return (tostring(text):gsub("&lt;([%w_]+)&gt;", function(tag)
+    if color_table[tag] then return "" end
+  end))
+end
+
+function msHelp.width()
+  local wrap = tonumber(ms.save["mww"]) or 100
+  return math.max(70, math.min(wrap, 120)) - 2
+end
+
+-- What a click puts on the command line: the command up to its first blank to fill in
+function msHelp.typed(cmd)
+  local out = {}
+  for word in msHelp.plain(cmd):gmatch("%S+") do
+    if word:find("[%[&lt;(|,]") or word:find("^%d+%-%d+") then
+      if #out == 0 then return word:match("^[^%[&lt;(|,]+") or "" end
+      -- an optional [part] needs no trailing space, a required &lt;part&gt; does
+      return table.concat(out, " ") .. (word:sub(1, 1) == "[" and "" or " ")
+    end
+    out[#out + 1] = word
+  end
+  return table.concat(out, " ")
+end
+
+function msHelp.link(cmd)
+  local typed = msHelp.typed(cmd)
+  cechoLink("&lt;green&gt;" .. cmd, string.format("printCmdLine(%q)", typed), "Put '" .. typed .. "' on your command line", true)
+end
+
+-- A link that opens another help page
+function msHelp.open(cmd)
+  cechoLink("&lt;green&gt;" .. cmd, string.format("expandAlias(%q, false)", cmd), "Open " .. cmd, true)
+end
+
+-- Description text, wrapped so every line starts in the same column
+function msHelp.text(text, used)
+  local col, width = msHelp.col, msHelp.width()
+  local out
+  if used &gt;= col then
+    out = "\n" .. string.rep(" ", col)
   else
-    cecho(f"\n{infoTab}&lt;snow&gt;-{string}")
+    out = string.rep(" ", col - used)
+  end
+  local at = col
+  for word in tostring(text):gmatch("%S+") do
+    local len = #msHelp.plain(word)
+    if at &gt; col and at + 1 + len &gt; width then
+      out = out .. "\n" .. string.rep(" ", col) .. word
+      at = col + len
+    elseif at &gt; col then
+      out = out .. " " .. word
+      at = at + 1 + len
+    else
+      out = out .. word
+      at = at + len
+    end
+  end
+  cecho("&lt;snow&gt;" .. out)
+end
+
+-- One line of help. type "cmd" or "ms" is a command, "key" is a keyboard key,
+-- and no type is the description that follows it.
+function echoHelp(text, type)
+  if type == "ms" then text = "ms " .. text end
+  if msHelp.capture then
+    local rows = msHelp.capture
+    if type then
+      rows[#rows + 1] = {cmd = text, desc = "", key = type == "key"}
+    elseif #rows &gt; 0 then
+      rows[#rows].desc = (rows[#rows].desc .. " " .. text):match("^%s*(.-)%s*$")
+    end
+    return
+  end
+  if type then
+    cecho("\n   ")
+    if type == "key" then cecho("&lt;yellow&gt;" .. text) else msHelp.link(text) end
+    msHelp.pending = 3 + #msHelp.plain(text)
+  else
+    if msHelp.pending then
+      msHelp.text(text, msHelp.pending)
+    else
+      cecho("\n")
+      msHelp.text(text, 0)
+    end
+    msHelp.pending = false
   end
 end
 
+function msHelp.class()
+  local status = gmcp and gmcp.Char and gmcp.Char.Status or {}
+  local class = tostring(status.prof or status.class or ""):title()
+  if table.contains(profs, class) then return class end
+end
+
+function msHelp.footer()
+  cecho("\n\n &lt;DimGrey&gt;Back to the menu: click ") msHelp.open("ms")
+  cecho("&lt;DimGrey&gt;   Find a command: ") msHelp.link("ms search &lt;word&gt;")
+  cecho("\n")
+end
+
+function msHelp.header(title, blurb)
+  cecho("\n\n &lt;SteelBlue&gt;" .. title .. (blurb and "&lt;DimGrey&gt;  " .. blurb or ""))
+end
+
+function msHelp.state(row)
+  if not row.on then return "" end
+  return row.on() and " &lt;green&gt;(on)" or " &lt;red&gt;(off)"
+end
+
+function msHelp.describe(row)
+  local text = type(row[2]) == "function" and row[2]() or row[2]
+  return text .. msHelp.state(row)
+end
+
+-- Prints one page. In capture mode echoHelp collects the rows for the search instead.
+function msHelp.rows(page)
+  for _, row in ipairs(page.rows) do
+    if row.note then
+      if not msHelp.capture then cecho("\n   &lt;snow&gt;" .. row.note) end
+    elseif #row == 1 then
+      if not msHelp.capture then cecho("\n\n &lt;SteelBlue&gt;" .. row[1]) end
+    else
+      echoHelp(type(row[1]) == "function" and row[1]() or row[1], page.keys and "key" or "cmd")
+      echoHelp(msHelp.describe(row))
+    end
+  end
+end
+
+function msHelp.page(name)
+  local page = msHelp.find(name)
+  if not page then return false end
+  msHelp.header(page.title, page.blurb)
+  msHelp.rows(page)
+  msHelp.footer()
+  return true
+end
+
+function msHelp.find(name)
+  name = msHelp.alias[name] or name
+  for _, page in ipairs(msHelp.pages) do
+    if page.name == name then return page end
+  end
+end
+
+function msHelp.classPage(class)
+  helpProf(class)
+  msHelp.footer()
+end
+
+-- The topic menu
+function helpSetup()
+  local class = msHelp.class()
+  local route = ms.save["group"] and "group" or ms.save["dmg"] and "damage" or "solo"
+  cecho("\n\n &lt;SteelBlue&gt;Mathiaus' System " .. ms.version)
+  cecho("&lt;DimGrey&gt;   Class: &lt;snow&gt;" .. (class or "unknown") .. "&lt;DimGrey&gt;   Route: &lt;snow&gt;" .. route
+    .. "&lt;DimGrey&gt;   Target: &lt;snow&gt;" .. tostring(target or "None"))
+  cecho("\n &lt;snow&gt;Click a topic to open it. Click a command to type it for you, then press Enter.")
+  cecho("\n &lt;snow&gt;Put your own word in place of anything like &lt;yellow&gt;&lt;name&gt;&lt;snow&gt;. You can leave out anything in &lt;yellow&gt;[ ]&lt;snow&gt;.")
+  local group
+  local function topic(cmd, text)
+    cecho("\n   ") msHelp.open(cmd) msHelp.text(text, 3 + #cmd)
+  end
+  for _, page in ipairs(msHelp.pages) do
+    if page.group ~= group then
+      group = page.group
+      cecho("\n\n &lt;SteelBlue&gt;" .. group)
+    end
+    topic("ms " .. page.name, page.blurb)
+    if page.name == "start" then
+      if class then topic("ms " .. class:lower(), "Attacks and commands for your class") end
+      cecho("\n   ") msHelp.link("ms search &lt;word&gt;")
+      msHelp.text("Find any command. Example: &lt;green&gt;ms search gold", 3 + #"ms search &lt;word&gt;")
+    end
+  end
+  topic("ms all", "Every page at once. Very long")
+  cecho("\n\n &lt;yellow&gt;Changed a setting? Type &lt;green&gt;ms save &lt;yellow&gt;to keep it.\n")
+end
+
+function msHelp.all()
+  for _, page in ipairs(msHelp.pages) do
+    msHelp.header(page.title, page.blurb)
+    msHelp.rows(page)
+  end
+  local class = msHelp.class()
+  if class then helpProf(class) end
+  msHelp.footer()
+end
+
+-- Runs a function with printing switched off and returns the rows it would have shown
+function msHelp.collect(show)
+  local keep = {sys = sys, cecho = cecho, nl = nl}
+  local none = function() end
+  msHelp.capture = {}
+  sys, cecho, nl = none, none, none
+  local ok, err = pcall(show)
+  sys, cecho, nl = keep.sys, keep.cecho, keep.nl
+  local rows = msHelp.capture
+  msHelp.capture = nil
+  if not ok then debugc("MS help: " .. tostring(err)) end
+  return rows
+end
+
+-- Same spelling for both sides of a search
+function msHelp.normal(text)
+  text = msHelp.plain(text):lower()
+  text = text:gsub("defense", "defence"):gsub("armor", "armour")
+  return text
+end
+
+-- True when a word in the text starts with it: "mount" finds "mounts" but not "amount".
+-- One and two letter words have to match the whole word.
+function msHelp.has(text, word)
+  text = " " .. text:gsub("[^%w]", " ") .. " "
+  return text:find(" " .. word .. (#word &lt;= 2 and " " or ""), 1, true) ~= nil
+end
+
+function msHelp.places()
+  local places = {}
+  for _, page in ipairs(msHelp.pages) do
+    places[#places + 1] = {
+      cmd = "ms " .. page.name, title = page.title,
+      names = msHelp.normal(page.name .. " " .. page.title), words = msHelp.normal(page.words or ""),
+      rows = msHelp.collect(function() msHelp.rows(page) end)
+    }
+  end
+  local mine = msHelp.class()
+  for _, class in ipairs(profs) do
+    places[#places + 1] = {
+      cmd = "ms " .. class:lower(), title = class, names = class:lower(), words = "", other = class ~= mine,
+      rows = msHelp.collect(function() helpProf(class) end)
+    }
+  end
+  return places
+end
+
+-- Finds rows for a list of words. need is how many of the words a row must have.
+function msHelp.match(words, need)
+  local found, total = {}, 0
+  for _, place in ipairs(msHelp.places()) do
+    local named, first, rows, related = 0, 99, {}, 0
+    for i, word in ipairs(words) do
+      if msHelp.has(place.names, word) then
+        named = named + 1
+        first = math.min(first, i)
+      end
+      if msHelp.has(place.names .. " " .. place.words, word) then related = related + 1 end
+    end
+    for _, row in ipairs(place.rows) do
+      local text, hits, own, exact = msHelp.normal(row.cmd .. " " .. row.desc), 0, 0, false
+      for _, word in ipairs(words) do
+        -- a word that names the page counts for every command on it
+        local here = msHelp.has(text, word)
+        if here then own = own + 1 end
+        if here or msHelp.has(place.names, word) then hits = hits + 1 end
+        if msHelp.typed(row.cmd):lower():match("^%s*(.-)%s*$") == word then exact = true end
+      end
+      if hits &gt;= need then rows[#rows + 1] = {cmd = row.cmd, desc = row.desc, key = row.key, exact = exact, own = own, at = #rows} end
+    end
+    -- nothing on the page says the word, but the page is about it ("money" is on ms items)
+    if #rows == 0 and related &gt;= need then
+      for i, row in ipairs(place.rows) do
+        rows[i] = {cmd = row.cmd, desc = row.desc, key = row.key, exact = false, own = 0, at = i}
+      end
+    end
+    if #rows &gt; 0 then
+      table.sort(rows, function(a, b)
+        if a.exact ~= b.exact then return a.exact end
+        if a.own ~= b.own then return a.own &gt; b.own end
+        return a.at &lt; b.at
+      end)
+      total = total + #rows
+      found[#found + 1] = {place = place, named = named, first = first, rows = rows, exact = rows[1].exact, at = #found}
+    end
+  end
+  table.sort(found, function(a, b)
+    if a.exact ~= b.exact then return a.exact end
+    if a.named ~= b.named then return a.named &gt; b.named end
+    if a.first ~= b.first then return a.first &lt; b.first end
+    return a.at &lt; b.at
+  end)
+  return found, total
+end
+
+-- How many letters have to change to turn one word into the other
+function msHelp.distance(a, b)
+  local last = {}
+  for j = 0, #b do last[j] = j end
+  for i = 1, #a do
+    local row = {[0] = i}
+    for j = 1, #b do
+      local same = a:byte(i) == b:byte(j) and 0 or 1
+      row[j] = math.min(last[j] + 1, row[j - 1] + 1, last[j - 1] + same)
+    end
+    last = row
+  end
+  return last[#b]
+end
+
+-- The topic or class closest to a word with a typo, or nil
+function msHelp.closest(word)
+  if #word &lt; 4 then return end
+  local best, score = nil, 3
+  local function try(name)
+    local d = msHelp.distance(word, name)
+    if d &lt; score then best, score = name, d end
+  end
+  for _, page in ipairs(msHelp.pages) do try(page.name) end
+  for _, class in ipairs(profs) do try(class:lower()) end
+  return best
+end
+
+function msHelp.search(text)
+  local words = {}
+  for word in msHelp.normal(text or ""):gmatch("%S+") do
+    -- "targets" also finds "target"
+    if #word &gt; 4 and word:sub(-1) == "s" and word:sub(-2) ~= "ss" then word = word:sub(1, -2) end
+    if word ~= "ms" then words[#words + 1] = word end
+  end
+  if #words == 0 then
+    cecho("\n &lt;snow&gt;Type a word after it. Examples: &lt;green&gt;ms search gold&lt;snow&gt;, &lt;green&gt;ms search smithing combat\n")
+    return
+  end
+  local found, total = msHelp.match(words, #words)
+  if total == 0 and #words &gt; 1 then
+    found, total = msHelp.match(words, 1)
+    -- "smithing combat" names two pages: show those two and nothing else
+    if found[1] and found[1].named &gt; 0 then
+      local pages = {}
+      total = 0
+      for _, hit in ipairs(found) do
+        if hit.named &gt; 0 then
+          pages[#pages + 1] = hit
+          total = total + #hit.rows
+        end
+      end
+      found = pages
+    end
+  end
+  if total == 0 then
+    cecho("\n &lt;snow&gt;Nothing found for &lt;yellow&gt;" .. text .. "&lt;snow&gt;.")
+    local close = msHelp.closest(msHelp.normal(text))
+    if close then
+      cecho(" &lt;snow&gt;Did you mean ") msHelp.open("ms " .. close) cecho("&lt;snow&gt;? Click it.")
+    else
+      cecho(" &lt;snow&gt;Try one short word, like &lt;green&gt;ms search gold&lt;snow&gt;.")
+    end
+    msHelp.footer()
+    return
+  end
+  msHelp.header("Search: " .. text, total .. (total == 1 and " command" or " commands"))
+  local others = {}
+  for _, hit in ipairs(found) do
+    if hit.place.other and hit.named == 0 then
+      others[#others + 1] = hit
+    else
+      local most = (#found == 1 or #hit.rows &lt;= 12) and #hit.rows or 10
+      cecho("\n\n &lt;SteelBlue&gt;" .. hit.place.title .. "  ") msHelp.open(hit.place.cmd)
+      for i = 1, most do
+        local row = hit.rows[i]
+        echoHelp(row.cmd, row.key and "key" or "cmd")
+        if row.desc ~= "" then echoHelp(row.desc) end
+      end
+      if most &lt; #hit.rows then
+        cecho("\n   &lt;DimGrey&gt;" .. (#hit.rows - most) .. " more. To see them all, click ") msHelp.open(hit.place.cmd)
+      end
+    end
+  end
+  if #others &gt; 0 then
+    cecho("\n\n &lt;SteelBlue&gt;Other classes  ")
+    for _, hit in ipairs(others) do
+      msHelp.open(hit.place.cmd) cecho("&lt;DimGrey&gt; (" .. #hit.rows .. ")  ")
+    end
+  end
+  msHelp.footer()
+end
+
+-- Commands that are one word after "ms" and have their own alias. The menu alias
+-- matches those too, so it has to stay quiet for them.
+msHelp.commands = {
+  "cv", "db", "debug", "def", "defme", "defs", "weapons", "swd", "setup", "artifacts", "quickdraw", "mount",
+  "clan", "rw", "fs", "solo", "dmg", "group", "update", "mindseye", "mw", "rubcard", "people", "helm",
+  "wingshield", "crystehl", "sb"
+}
+
+-- Everything typed after "ms" or "ms help"
+function msHelp.go(name)
+  name = (name or ""):lower():match("^%s*(.-)%s*$")
+  if name == "" or name == "help" or name == "menu" then
+    helpSetup()
+  elseif name == "all" or name == "index" then
+    msHelp.all()
+  elseif name == "search" or name == "find" then
+    msHelp.search("")
+  elseif msHelp.page(name) then
+    return
+  elseif table.contains(profs, name:title()) then
+    msHelp.classPage(name)
+  else
+    msHelp.search(name)
+  end
+end
+
+-- Other words people type for a page
+msHelp.alias = {
+  setting = "settings", config = "settings", toggle = "toggles", ally = "allies", hunt = "hunting",
+  bashing = "hunting", defence = "defences", defense = "defences", defenses = "defences", heal = "healing",
+  cures = "healing", map = "travel", item = "items", gold = "items", smith = "smithing", forge = "smithing",
+  potion = "potions", concoctions = "potions", shard = "shards", monoliths = "shards", key = "keys",
+  window = "ui", windows = "ui"
+}
+
+local function saved(key) return function() return ms.save[key] end end
+
+-- name = what you type after "ms", blurb = its line in the menu, words = extra search words.
+-- rows: {"Heading"} or {"command", "what it does"}. on = function shows (on) or (off).
+msHelp.pages = {
+  {name = "start", group = "Start here", title = "Getting started", words = "new begin setup install guide",
+    blurb = "New to MS? Do these steps in order",
+    rows = {
+      {"Do these once"},
+      {"ms setup", "Step 1. Answer the questions it asks"},
+      {"ms weapons", "Step 2. Tell MS the names of your weapons, like longsword1234"},
+      {"ms mount &lt;mount&gt;", "Step 3. Tell MS which mount is yours. Example: &lt;green&gt;ms mount horse123"},
+      {"msa &lt;friend&gt;", "Step 4. Add each friend, so MS knows they are on your side. Example: &lt;green&gt;msa Bob"},
+      {"mss", "Step 5. Save your friends"},
+      {"ms save", "Step 6. Save your settings"},
+      {"Every time you fight"},
+      {"t &lt;target&gt;", "Pick who to fight"},
+      {function() return "ms " .. (msHelp.class() or "&lt;class&gt;"):lower() end, "See the attacks for your class"},
+      {"0", "Type a zero when the fight is over. It clears the old fight out of MS"},
+      {"Keep MS up to date"},
+      {"ms version", "See if there is a newer MS"},
+      {"ms install force", "Get the newest MS. Type &lt;green&gt;ms save &lt;snow&gt;first"},
+    }},
+
+  {name = "combat", group = "Fighting", title = "Combat", words = "fight attack pvp target weapon route",
+    blurb = "Targets, weapons, shields and attacks any class can use",
+    rows = {
+      {"Your target"},
+      {"t &lt;target&gt;", "Set your target. Press Tab to finish a name"},
+      {"ftar &lt;target&gt;", "Set your target and clear the old fight out of MS"},
+      {"0", "Type a zero when a fight ends. It clears the old fight out of MS"},
+      {"chk [&lt;name&gt;]", "Look up the class, race and level of your target or anyone you name"},
+      {"do [&lt;name&gt;]", "Diagnose your target or anyone you name"},
+      {"affs", "Show the afflictions MS thinks your last target has"},
+      {"ta &lt;name&gt;", "Trueassess someone. &lt;green&gt;tat &lt;snow&gt;does it to your target"},
+      {"pe", "Trueassess everyone in the room"},
+      {"Target order, for groups"},
+      {"to &lt;name&gt;", "Add someone to the target order"},
+      {"rto &lt;name&gt;", "Take someone off the target order"},
+      {"to", "Show the target order and call it out to your group"},
+      {"cto", "Clear the target order"},
+      {"How MS attacks"},
+      {"ms solo", "Use the normal attack route for your class", on = saved("solo")},
+      {"ms dmg", "Use the damage route", on = saved("dmg")},
+      {"ms group", "Use the group route", on = saved("group")},
+      {"ak", "Let MS attack your target by itself. Your class commands work better",
+        on = function() return autoKill end},
+      {"Weapons"},
+      {"ms weapons", "Tell MS the names of your weapons, one at a time"},
+      {"ms set &lt;weapon&gt; &lt;id&gt;", "Set one weapon. Example: &lt;green&gt;ms set longsword longsword1234"},
+      {"ms swd", "Put all 30 weapon names back to the MS defaults and save"},
+      {"tts", "Wield the weapon your class fights with"},
+      {"shl", "Sheath your longsword"},
+      {"Block and escape"},
+      {"shi", "Shield yourself, with your tattoo or your wings"},
+      {"iw &lt;direction&gt;", "Put an icewall in that direction. &lt;green&gt;iw &lt;snow&gt;alone does every exit"},
+      {"flw &lt;direction&gt;", "Put a firewall in that direction. Bard and Mage only"},
+      {"fw &lt;direction&gt;", "Melt the icewall in that direction"},
+      {"fly", "Fly. &lt;green&gt;land &lt;snow&gt;brings you down"},
+      {"ff &lt;direction&gt;", "Frontflip out of the room. &lt;green&gt;bf &lt;direction&gt; &lt;snow&gt;does a backflip"},
+      {"Use on your target"},
+      {"tp [&lt;name&gt;]", "Touch your prism tattoo. Pauses healing, F1 starts it again"},
+      {"twt [&lt;name&gt;]", "Touch your web tattoo"},
+      {"tlt [&lt;name&gt;]", "Touch your tentacle tattoo"},
+      {"tht", "Touch your hammer tattoo"},
+      {"tt [&lt;name&gt;]", "Fly and track"},
+      {"fs [&lt;name&gt;]", "Farsee"},
+      {"bh [&lt;name&gt;]", "Behead. Pauses healing, F1 starts it again"},
+      {"bhc", "Behead on the third cyanide tick"},
+      {"shk [&lt;name&gt;]", "Shackle. &lt;green&gt;cht &lt;snow&gt;does chain"},
+      {"ts", "Throw a statue on the ground, then wield your weapon again"},
+      {"fr [&lt;direction&gt;]", "Point your flood ring"},
+      {"Enemies"},
+      {"en &lt;name&gt;", "Enemy someone"},
+      {"ue [&lt;name&gt;]", "Unenemy one person, or everyone if you give no name"},
+      {"ms ignore &lt;name&gt;", "Stop MS adding someone to your enemies by itself"},
+      {"ms ignore remove &lt;name&gt;", "Take someone off that list"},
+      {"ms people", "Show the people in your room"},
+    }},
+
+  {name = "defences", group = "Fighting", title = "Defences", words = "defense buff armour protect",
+    blurb = "Put up your defences and pick which ones MS keeps up",
+    rows = {
+      {"def", "Check your defences. Puts missing ones back up if &lt;green&gt;ms defme &lt;snow&gt;is on"},
+      {"ms defme", "Turn automatic defences on or off", on = saved("defMe")},
+      {"ms def", "Show the defences MS keeps up for you"},
+      {"ms defs", "Show every defence MS knows, and if it is on"},
+      {"ms def &lt;defence_name&gt;", "Turn one defence on or off. Example: &lt;green&gt;ms def nightsight"},
+      {"ms mindseye", "Switch between the mindseye skill and the mindseye tattoo"},
+      {"ms wingshield [on|off]", "Shield with raisewings instead of the shield tattoo", on = saved("wing_shield")},
+      {"b1", "Put up the basic defences. Bard, Mage, Summoner, Diabolist and Deathknight"},
+      {"tag", "Get ready to fight: tap your armguards, then mount or call your pets. F2 does the same"},
+      {"wl", "Take your armour off and put it back on"},
+    }},
+
+  {name = "healing", group = "Fighting", title = "Healing", words = "cure curing heal vial herb affliction",
+    blurb = "Automatic healing, cure order, vials and herbs",
+    rows = {
+      {"Automatic healing"},
+      {"rbon", "Keep rebounding up. &lt;green&gt;rboff &lt;snow&gt;stops it"},
+      {"aph", "Heal health first"},
+      {"apm", "Heal mana first"},
+      {"aft", "Turn curing with focus on or off", on = function() return focus ~= false end},
+      {"sdr", "Stop what drains your mana: hypersight, alertness, necrosis and focus"},
+      {"Cure order for each enemy class"},
+      {"ms curing", "Show your cure orders and which one is in use"},
+      {"ms curing setup", "Make the cure orders in the game. Do this one time first"},
+      {"ms curing on", "Change the cure order by itself to match the class you fight. &lt;green&gt;ms curing off &lt;snow&gt;stops it",
+        on = saved("curegroups")},
+      {"ms curing &lt;order&gt;", "Pick one yourself: main, lock, bleed, limbs or cold"},
+      {"Do it yourself"},
+      {"rrl", "Restore your right leg. Also &lt;green&gt;rll&lt;snow&gt;, &lt;green&gt;rra &lt;snow&gt;and &lt;green&gt;rla&lt;snow&gt;. Pauses healing, F1 starts it again"},
+      {"shh", "Heal with a shard"},
+      {"Check your supplies"},
+      {"cv", "Check that you have every vial and toxin"},
+      {"ch", "Check the main herbs in your rift. &lt;green&gt;chb &lt;snow&gt;also buys what is low"},
+      {"rfp", "Fill your three pipes"},
+    }},
+
+  {name = "toggles", group = "Fighting", title = "Toggles", words = "toggle switch on off",
+    blurb = "Things you turn on and off, and what they are set to now",
+    rows = {
+      {note = "Type the word to switch it. The end of the line shows if it is on or off now."},
+      {"Targets"},
+      {"ut", "Take the targets other people call. Ctrl+R does the same", on = function() return usetarget end},
+      {"ct", "Call your own target out to your group. Ctrl+T does the same", on = function() return calltarget end},
+      {"parry", "Parry attacks", on = function() return parry end},
+      {"ph", "Parry your head", on = function() return ph end},
+      {"ta", "Let MS trueassess your target by itself", on = function() return trueassess end},
+      {"Who MS talks to"},
+      {"ring", "Send your fight calls to your ring", on = saved("ring")},
+      {"clan", "Send your fight calls to your clan. Pick the clan first with &lt;green&gt;ms clan &lt;clan_tag&gt;", on = saved("clan")},
+      {"at", "Send your fight calls to your arena team", on = saved("arena")},
+      {"rdmg", "Call out the damage you take. Ctrl+D does the same", on = function() return rd end},
+      {"Other"},
+      {"bash", "Hunting mode. Ctrl+B does the same", on = function() return bash end},
+      {"prism", "Leave the room when a prism beam comes in", on = function() return prism end},
+      {"res", "Resurrect allies when you can", on = function() return res end},
+      {"sharding", "Watch for falling shards and run to them", on = function() return sharding end},
+      {"tx", "Keep saving a toxin in your rift. Pick it with &lt;green&gt;tx &lt;toxin&gt;", on = function() return toxin end},
+      {"am", "Capture monoliths by itself", on = function() return autoMono end},
+      {"ccr", "Turn off calling, using targets, bash, parry, arena and shards all at once"},
+    }},
+
+  {name = "allies", group = "Fighting", title = "Allies", words = "friend ally enemy",
+    blurb = "Keep your list of friends, so MS knows who is on your side",
+    rows = {
+      {"msa &lt;name&gt;", "Add a friend"},
+      {"msr &lt;name&gt;", "Take a friend off the list"},
+      {"msc", "Show your friends"},
+      {"msc &lt;name&gt;", "Check if one person is on the list"},
+      {"mss", "Save the list"},
+      {"msr", "Go back to the list you last saved"},
+      {"mse", "Empty the list. It is not saved until you type &lt;green&gt;mss"},
+      {"irn", "Tell your ring or arena team where you are"},
+      {"gta", "Walk to the last ally who called out where they are"},
+    }},
+
+  {name = "arena", group = "Fighting", title = "Arena and events", words = "event duel coliseum challenge joust hill",
+    blurb = "Duels, free for alls and other events",
+    rows = {
+      {"chal &lt;name&gt;", "Challenge someone to a duel. Takes 2000 gold out of your pack"},
+      {"jfa", "Join a free for all in the coliseum"},
+      {"jta", "Join a team free for all in the coliseum"},
+      {"je", "Join the event that was just called. Takes 600 gold from your pack and empties your ally list"},
+      {"ec", "Check the event in the arena you are in"},
+      {"cap", "Capture the hill. Pauses healing, F1 starts it again"},
+      {"fz [&lt;name&gt;]", "Freeze tag: freeze someone"},
+      {"sft &lt;name&gt;", "Freeze tag: pick who &lt;green&gt;fz &lt;snow&gt;freezes when you type no name"},
+      {"v", "Short for victory"},
+    }},
+
+  {name = "hunting", group = "Out and about", title = "Hunting", words = "bash mob creature pve kill crit",
+    blurb = "Kill creatures and clear areas",
+    rows = {
+      {note = "&lt;yellow&gt;Follow the game's rules. Stay at your keyboard while you hunt."},
+      {"Kill creatures"},
+      {"bash", "Attack the creatures in the room by itself. Ctrl+B does the same", on = function() return bash end},
+      {"b [&lt;creature&gt;]", "Attack one creature"},
+      {"tc &lt;creature&gt;", "Pick a creature to attack"},
+      {"mtc &lt;creature&gt;, &lt;creature&gt;", "Pick more than one. Example: &lt;green&gt;mtc dog, cat, ghost,"},
+      {"0", "Stop hunting and reset MS. Always do this when you finish"},
+      {"Clear a whole area"},
+      {"brooms [&lt;area&gt;]", "Hunt room by room through the area you are in"},
+      {"trooms [&lt;command&gt;]", "Walk through every room without hunting, and do a command in each one"},
+      {"nr", "Skip to the next room"},
+      {"sa", "Scout the area"},
+      {"What to hunt"},
+      {"add mob &lt;name&gt;", "Add a creature to your hunt list. Example: &lt;green&gt;add mob a fiendish demon"},
+      {"remove mob &lt;name&gt;", "Take a creature off your hunt list"},
+      {"msm", "Show your hunt list"},
+      {"Settings"},
+      {"sst &lt;1-100&gt;", function() return "Shield when your health drops to this percent. Now: &lt;yellow&gt;" .. tostring(ms.save["sth"]) end},
+      {"ms rubcard [on|off]", "Rub your cards while you hunt", on = saved("rubcard")},
+      {"sbm", "Put up the shard buffs for hunting"},
+      {"crits", "Show how many critical hits you got. &lt;green&gt;clearcrits &lt;snow&gt;starts over"},
+      {"tpo", "Keep training your pet", on = function() return tpt end},
+    }},
+
+  {name = "travel", group = "Out and about", title = "Travel", words = "map walk path move room look glance horse ride",
+    blurb = "Walk, look around and find your way",
+    rows = {
+      {"goto &lt;room&gt;", "Walk to a room number or a room you marked"},
+      {"pf &lt;place&gt;", "Find a path with the game's own path find, and walk it"},
+      {"mst", "Stop walking"},
+      {"msw", "Walk slowly, or go back to fast", on = function() return msw end},
+      {"home", "Mark this room as home and save the map"},
+      {"goto home", "Walk home"},
+      {"dat", "Walk to the room you last died in"},
+      {"ma", "Add your saved shortcuts and wormholes to the map"},
+      {"mp", "Get on your mount"},
+      {"mr", "Call your mount back to you"},
+      {"fpp", "Feed your mount a pellet"},
+      {"of", "Tell your pets to follow you. &lt;green&gt;op &lt;snow&gt;makes them passive"},
+      {"sw&lt;direction&gt;", "Swim. Example: &lt;green&gt;swn &lt;snow&gt;swims north"},
+      {"Look around"},
+      {"g &lt;direction&gt;", "Glance that way, with no map in the way"},
+      {"s &lt;direction&gt;", "Squint that way, with no map in the way"},
+      {"ob", "Observe, with no map in the way"},
+      {"wh", "See who is here"},
+      {"pm &lt;name&gt;", "Peer at someone in your mirror"},
+      {"pis", "Peer in your spyglass"},
+    }},
+
+  {name = "items", group = "Out and about", title = "Gold and items", words = "gold pack artifact money bank vial pipe",
+    blurb = "Gold, your pack, artifacts and vials",
+    rows = {
+      {"Gold"},
+      {"cg", "Show your gold"},
+      {"gip", "Put your gold in your pack"},
+      {"gfp &lt;amount&gt;", "Take gold out of your pack"},
+      {"qg", "Take 10000 gold out of your pack"},
+      {"gfb &lt;amount&gt;", "Take gold out of the bank, plus 2 percent for the fee"},
+      {"gi", "Pick up the gold and corpses here"},
+      {"Pack and gear"},
+      {"lip", "Look in your pack"},
+      {"put &lt;item&gt; in pack", "Put an item in your pack"},
+      {"get &lt;item&gt; from pack", "Take an item out of your pack"},
+      {"uw", "Unwield both hands"},
+      {"iq", "Fill your quiver and look in it"},
+      {"vb &lt;text&gt;", "Short for the vialbelt command"},
+      {"Artifacts"},
+      {"artifactlist", "Find your artifacts and save their numbers in MS"},
+      {"ms artifacts", "Show the artifacts MS knows"},
+      {"ms artifact add &lt;item&gt;", "Add one. Example: &lt;green&gt;ms artifact add amulet1234"},
+      {"ms artifact remove &lt;item&gt;", "Take one off the list"},
+      {"wa", "Wear all of them. &lt;green&gt;ra &lt;snow&gt;takes them all off"},
+      {"as &lt;number&gt;", "Show an artifact for sale"},
+    }},
+
+  {name = "shards", group = "Out and about", title = "Shards and monoliths", words = "shard monolith leyline capture",
+    blurb = "Falling shards, shard skills and monoliths",
+    rows = {
+      {"Shards"},
+      {"sharding", "Watch for falling shards and run to them. Set a home first with &lt;green&gt;home", on = function() return sharding end},
+      {"shardfall", "Find and pick up the shards in this area", on = function() return shardfall end},
+      {"sfb", "Put up shard watch and shard awareness"},
+      {"shw &lt;direction&gt;", "Put a shard wall that way. &lt;green&gt;shw &lt;snow&gt;alone does every exit"},
+      {"sd &lt;direction&gt;", "Shard disrupt that way"},
+      {"shh", "Heal with a shard"},
+      {"sen", "Shard enshroud. Pauses healing, F1 starts it again"},
+      {"Monoliths"},
+      {"mos", "Show who holds the monoliths"},
+      {"cm", "Take control of the monolith here. Pauses healing and starts attacking by itself"},
+      {"am", "Go and capture open monoliths by itself", on = function() return autoMono end},
+      {"fc", "Also capture monoliths that other people hold", on = function() return force_capture end},
+      {"tmm", "Throw your monolith on the ground"},
+    }},
+
+  {name = "smithing", group = "Making things", title = "Smithing", words = "forge forging ingot weapon armour craft smelt anvil",
+    blurb = "Forge weapons and armour, smelt ingots",
+    rows = {
+      {"ms smith &lt;item&gt; [&lt;extras&gt;]", "Forge an item. Example: &lt;green&gt;ms smith battleaxe sharp heavy"},
+      {note = "Extras you can add: sharp, heavy, light, serrated. Heavy uses 2 more ingots."},
+      {"ms smelt &lt;1-10&gt; &lt;ingot&gt;", "Smelt rahnse, stehl or electrum. Example: &lt;green&gt;ms smelt 5 stehl"},
+      {"ms ingot &lt;ingot&gt;", function() return "Pick the ingot to forge with. Now: &lt;yellow&gt;" .. tostring(ms.save["ingot_type"]) end},
+      {"ms crystehl [on|off]", "Put one crystehl in each weapon", on = saved("crystehl")},
+      {"lf", "Put coal in the forge and light it"},
+      {"cof", "Take unused ingots off the forge"},
+      {"sg &lt;item&gt;", "Show how many ingots an item needs"},
+    }},
+
+  {name = "potions", group = "Making things", title = "Potions and herbs", words = "potion elixir salve concoction brew boil plant herb harvest",
+    blurb = "Boil potions in bulk and pick plants",
+    rows = {
+      {note = "Type a number after the name. MS takes the herbs from your rift and boils the pot."},
+      {"Elixirs"},
+      {"createhealth &lt;number&gt;", "Health"},
+      {"createmana &lt;number&gt;", "Mana"},
+      {"createspeed &lt;number&gt;", "Speed"},
+      {"createfrost &lt;number&gt;", "Frost"},
+      {"createimmunity &lt;number&gt;", "Immunity"},
+      {"createlevitation &lt;number&gt;", "Levitation"},
+      {"createvenom &lt;number&gt;", "Venom"},
+      {"createbitterbrew &lt;number&gt;", "Bitterbrew"},
+      {"Salves"},
+      {"createmending &lt;number&gt;", "Mending"},
+      {"createrestoration &lt;number&gt;", "Restoration. Also takes 400 gold from your pack for each one"},
+      {"createepidermal &lt;number&gt;", "Epidermal"},
+      {"createcaloric &lt;number&gt;", "Caloric"},
+      {"createmass &lt;number&gt;", "Mass"},
+      {"Plants"},
+      {"hp", "Search for plants and pick all of them"},
+      {"sfp [&lt;plant&gt;]", "Search and pick only one plant. Example: &lt;green&gt;sfp kelp"},
+    }},
+
+  {name = "settings", group = "Set up MS", title = "Settings", words = "option save load config update version separator",
+    blurb = "Save, update and change how MS works",
+    rows = {
+      {"Save"},
+      {"ms save", "Save your settings and your friends. Do this after every change"},
+      {"ms load", "Go back to the settings you last saved"},
+      {"ms save reset", "Put every setting back to the MS default. It asks you first"},
+      {"Update"},
+      {"ms version", "See your version and if there is a newer one"},
+      {"ms install force", "Get the newest MS right away. Type &lt;green&gt;ms save &lt;snow&gt;first"},
+      {"ms install new package", "Get the newest MS, but ask you first"},
+      {"ms update", "Add any settings your save file is missing. Installing does this for you"},
+      {"Your character"},
+      {"ms setup", "Answer the setup questions again"},
+      {"ms mount [&lt;mount_id&gt;]", function() return "Show or set your mount. Now: &lt;yellow&gt;" .. tostring(ms.save["mount"]) end},
+      {"ms clan [&lt;clan_tag&gt;]", function() return "Show or set the clan for fight calls. Now: &lt;yellow&gt;" .. tostring(ms.save["clan_abbr"]) end},
+      {"ms separator &lt;symbol&gt;", function() return "What you type between two commands to send both. Now: &lt;yellow&gt;" .. tostring(s) end},
+      {"ms quickdraw", "Use quickdraw to change weapons", on = saved("quickdraw")},
+      {"ms helm [on|off]", "Open and close your helm when you talk", on = saved("wearing_helm")},
+      {"ms death spider [on|off]", "Show the spider when you die", on = saved("death_spider")},
+      {"For experts"},
+      {"ms set &lt;key&gt; &lt;value&gt;", "Change any saved setting by name. A wrong value can break MS"},
+      {"ms cd &lt;class&gt;", "Show the raw defence settings for a class"},
+      {"ms debug", "Show extra messages that help find a bug", on = saved("debug")},
+    }},
+
+  {name = "ui", group = "Set up MS", title = "Windows and text size", words = "window font size screen display border wrap chat",
+    blurb = "Change the windows and how big the text is",
+    rows = {
+      {"ms window 1920", "Fit MS to a screen 1920 wide. &lt;green&gt;ms window 1600 &lt;snow&gt;fits a smaller one"},
+      {"ms rw", "Put every window back where it belongs"},
+      {"Text size"},
+      {"ms fs &lt;size&gt;", "Set the text size in every window. Example: &lt;green&gt;ms fs 10"},
+      {"ms fs", "Show the window names"},
+      {"ms fs &lt;window&gt; &lt;change&gt;", "Make one window bigger or smaller. Example: &lt;green&gt;ms fs chat 2 &lt;snow&gt;or &lt;green&gt;ms fs chat -2"},
+      {"ms ui show", "Show a number on each window, so you know which is which"},
+      {"ms ui hide", "Hide the numbers"},
+      {"The main window"},
+      {"ms mw", function() return "Show its sizes. Now: left &lt;yellow&gt;" .. tostring(ms.save["mwbl"]) .. "&lt;snow&gt;, bottom &lt;yellow&gt;"
+        .. tostring(ms.save["mwbb"]) .. "&lt;snow&gt;, wrap &lt;yellow&gt;" .. tostring(ms.save["mww"]) end},
+      {"ms mw left &lt;number&gt;", "Space on the left side"},
+      {"ms mw bottom &lt;number&gt;", "Space at the bottom"},
+      {"ms mw wrap &lt;number&gt;", "How many letters fit on one line"},
+    }},
+
+  {name = "keys", group = "Set up MS", title = "Keyboard keys", words = "key shortcut hotkey button keyboard function numpad", keys = true,
+    blurb = "Keys that work as shortcuts",
+    rows = {
+      {"F1", "Turn healing on or off"},
+      {"F2", "Get ready to fight. Same as &lt;green&gt;tag"},
+      {"F4", "Your class's finishing move. Turns healing off"},
+      {"F9 to F12", "Attacks for Bard, Mage, Summoner and Diabolist"},
+      {"Ctrl+B", "Hunting mode. Same as &lt;green&gt;bash"},
+      {"Ctrl+R", "Use the target your group calls. Same as &lt;green&gt;ut"},
+      {"Ctrl+T", "Call out your target. Same as &lt;green&gt;ct"},
+      {"Ctrl+D", "Call out the damage you take. Same as &lt;green&gt;rdmg"},
+      {"Number pad", "Walk. 8 is north, 2 is south, 4 is west, 6 is east, + is in, - is out, / is up, * is down"},
+    }},
+
+  {name = "misc", group = "Set up MS", title = "Everything else", words = "talk emote market learn calculator trigger chess game blackjack",
+    blurb = "Talking, learning, sums and small extras",
+    rows = {
+      {"Talking"},
+      {"ry &lt;text&gt;", "Reply to the last tell"},
+      {"mt &lt;text&gt;", "Talk on the market channel"},
+      {"stt &lt;text&gt;", "Talk to your sect"},
+      {"hrs &lt;name&gt;", "See someone's honours"},
+      {"el", "Show the emote shortcuts"},
+      {"Learning"},
+      {"lrn &lt;skill&gt; from &lt;teacher&gt;", "Learn a skill, 200 lessons at a time"},
+      {"sp &lt;class&gt; [&lt;teacher&gt;]", "Switch class and relearn its skills"},
+      {"Handy"},
+      {"calc &lt;sum&gt;", "Do a sum. Example: &lt;green&gt;calc 12*40"},
+      {"trig &lt;words&gt;|&lt;command&gt;|&lt;times&gt;", "Do a command each time you see some words. &lt;green&gt;trig &lt;snow&gt;alone stops it"},
+      {"vote", "Open the voting page"},
+      {"inkt &lt;tattoo&gt; [&lt;name&gt;]", "Ink a tattoo on yourself or someone else"},
+      {"cc &lt;number&gt;", "Change credits to bound credits"},
+      {"Games"},
+      {"chl", "Show the chess games. &lt;green&gt;m &lt;from&gt; &lt;to&gt; &lt;snow&gt;moves a piece"},
+      {"bj", "Play blackjack by itself. Set your bet with &lt;green&gt;ba &lt;amount&gt;", on = function() return bj end},
+      {"cd", "Draw a card"},
+    }},
+}
+
+-- Extra commands shown at the end of a class page
+local knight = {
+  {"af", "Affliction attack with your sabre"},
+  {"sll", "Battleaxe attack, then claymore slashes when your target is low"},
+  {"dsb [&lt;target&gt;]", "Impale, battlecry and disembowel"},
+}
+local worm = {
+  {"daf", "Main dstab attack route"},
+  {"gaf", "Group attack route"},
+  {"slp [&lt;target&gt;]", "Dstab with opium twice, to put someone to sleep"},
+  {"slt [&lt;target&gt;]", "Slit someone, then gauge your target"},
+  {"gar [&lt;target&gt;]", "Garrote"},
+  {"noose [&lt;target&gt;]", "Noose. Pauses healing, F1 starts it again"},
+  {"pc s [&lt;target&gt;]", "Puncture with sulfonal. Also &lt;green&gt;pc t &lt;snow&gt;and &lt;green&gt;pc d &lt;snow&gt;for other toxins"},
+  {"phase", "Phase out. Pauses healing until you type &lt;green&gt;unphase"},
+  {"ub &lt;direction&gt;", "Unphase and block an exit"},
+  {"sud &lt;direction&gt;", "Set up for devour in that direction"},
+  {"sc &lt;item&gt; &lt;place&gt;", "Secret an item in a place"},
+}
+
+msHelp.more = {
+  Deathknight = knight,
+  Runeguard = knight,
+  Assassin = worm,
+  Renegade = worm,
+  Bard = {
+    {"sf", "Affliction attack. F9 does the same"},
+    {"dish", "Sing disharmony at your target"},
+    {"kar [&lt;target&gt;]", "Hum karinyu"},
+    {"hy &lt;direction&gt; [&lt;target&gt;]", "Hum zriku yoth that way"},
+    {"bf &lt;friend&gt;", "Sing ward on a friend"},
+    {"sbo &lt;friend&gt;", "Send your songbird to a friend"},
+    {"so &lt;name&gt;", "Show the songs on someone"},
+    {"es", "Turn the end songs watcher on or off"},
+    {"ja", "Juggle three axes. &lt;green&gt;js &lt;snow&gt;stops"},
+    {"tas", "Throw an axe at your target, or start juggling if you are not"},
+    {"ev", "Envenom your axes"},
+  },
+  Shaman = {
+    {"afflict", "Affliction attack route"},
+    {"tl", "Lock route"},
+    {"br", "Ride home on your raven. &lt;green&gt;brp &lt;snow&gt;calls it"},
+    {"bc", "Throw bones for shell"},
+    {"rdb", "Throw all your defence bones. Takes your armour off, then puts it back on"},
+    {"rf", "Put all the images back on your fetish"},
+    {"sf [&lt;target&gt;]", "Stand your fetish for someone. Pauses healing, F1 starts it again"},
+    {"dob [&lt;target&gt;]", "Dustthrow obstruct"},
+    {"wom", "Wipe off your mark on your target"},
+  },
+  Druid = {{"afflict", "Affliction attack route"}},
+  Priest = {
+    {"afflict", "Affliction attack route"},
+    {"jt [&lt;target&gt;]", "Judge. Pauses healing, F1 starts it again"},
+    {"chs [&lt;affliction&gt;]", "Chasten your target"},
+    {"srw", "Seraph watch"},
+    {"pb", "Perform bliss"},
+    {"pdp [&lt;target&gt;]", "Perform deliverance"},
+    {"pr", "Pause your rites. &lt;green&gt;upr &lt;snow&gt;starts them again"},
+    {"bfs [&lt;name&gt;]", "Bless yourself or a friend with frostshield"},
+    {"kol", "Kanai obliviousness at low cost. &lt;green&gt;kom &lt;snow&gt;is medium, &lt;green&gt;koh &lt;snow&gt;is high, &lt;green&gt;koo &lt;snow&gt;is off"},
+  },
+  Engineer = {
+    {"sns [&lt;target&gt;]", "Sense"},
+    {"fbp [&lt;number&gt;]", "Make blackpowder. Makes 10 if you give no number"},
+    {"fsp [&lt;number&gt;]", "Make smokelesspowder. Makes 10 if you give no number"},
+    {"fsh", "Make shot. &lt;green&gt;fhs &lt;snow&gt;makes hollowshot"},
+    {"fbay", "Make a bayonet"},
+    {"cbi", "Make blackice. Also &lt;green&gt;cbs &lt;snow&gt;boneslate, &lt;green&gt;cca &lt;snow&gt;clearash, &lt;green&gt;csf &lt;snow&gt;sandflake, &lt;green&gt;clc &lt;snow&gt;lusterchip, &lt;green&gt;cpd &lt;snow&gt;prosperdust"},
+    {"c&lt;number&gt;bi", "Make that many. Example: &lt;green&gt;c5bi"},
+    {"mcfh", "Mix compounds for hydroite. &lt;green&gt;mcfg &lt;snow&gt;is for glycerite"},
+  },
+  Summoner = {
+    {"taff", "Affliction attack route. F9 does the same"},
+    {"gaff", "Group attack route"},
+    {"ua [&lt;target&gt;]", "Unleash arctar at someone, or at yourself"},
+    {"rp", "Tell MS all your pacts are ready"},
+    {"flc", "Fling chariot, board it and fly"},
+    {"flh [&lt;target&gt;]", "Fling hierophant at someone"},
+    {"lc", "Levitate the creator card. &lt;green&gt;lec &lt;snow&gt;does emperor, then creator"},
+    {"scrawl &lt;star&gt;", "Scrawl a pentagram for domination"},
+  },
+  Diabolist = {
+    {"raf", "Affliction attack route"},
+    {"gaf", "Group affliction route"},
+    {"sm", "Demon soulmask"},
+    {"tsg", "Trace strength on the ground"},
+    {"rw", "Throw a statue on the ground, then trace a wall"},
+  },
+  Mage = {
+    {"wdmg", "Water attack route. F10 does the same"},
+    {"edmg", "Earth attack route. F11 does the same"},
+    {"admg", "Air attack route. F12 does the same"},
+    {"fdmg", "Fire attack route. F9 does the same"},
+    {"fp", "Cast flamepillar"},
+  },
+  Defiler = {{"raf", "Bleeding attack route"}},
+  Hunter = {
+    {"waff", "Affliction attack route"},
+    {"gaf", "Group attack route"},
+    {"sf", "Summon fire. &lt;green&gt;si &lt;snow&gt;summons ice"},
+    {"wt", "Weaver transform"},
+    {"bs", "Summon your bat"},
+    {"br [&lt;name&gt;]", "Bat resurrect"},
+  },
+}
+
+function msHelp.moreRows(class)
+  local rows = msHelp.more[class:title()]
+  if not rows then return end
+  if not msHelp.capture then
+    sys("&lt;SteelBlue&gt;More commands")
+    msHelp.pending = false
+  end
+  msHelp.rows({rows = rows})
+end
+
+-- Class pages
 function helpTemplar()
 cecho(f("\n&lt;SteelBlue&gt;List of Templar Functions:\n"))
 sys("&lt;SteelBlue&gt;Combat Functions")
@@ -70144,7 +71053,7 @@ sys("&lt;SteelBlue&gt;Combat Functions")
 	echoHelp("Affliction route focused on stacks towards multiple warchants and shouts")
 	echoHelp("dmg", "cmd")
 	echoHelp("Damage route focused on rage momentum and warchant health denial")
-  echoHelp("F4 Key", "cmd")
+  echoHelp("F4", "key")
   echoHelp("Channel Cleave on current target")
 nl()
 sys("&lt;SteelBlue&gt;Maiming")
@@ -70165,173 +71074,6 @@ sys("&lt;SteelBlue&gt;Warchants")
   echoHelp("wp &lt;warchant&gt;", "cmd")
   echoHelp("Warchant persist a warchant")
 nl()
-end
-
-function helpSmithing()
-cecho(f("\n&lt;SteelBlue&gt;Smithing Functions:\n"))
-sys("&lt;SteelBlue&gt;Smelting")
-  echoHelp("ms smelt 1-10 rahnse|stehl|electrum", "cmd")
-  echoHelp("Smelt for ingots. Example: &lt;green&gt;ms smelt 5 stehl")
-  nl()
-sys("&lt;SteelBlue&gt;Forging")
-  echoHelp("ms smith &lt;item&gt; [properties]", "cmd")
-  echoHelp("Smith an item, weapon, armour, or shield of choice. If you want properties, add them to the end of the syntax.")
-  echoHelp("Example: &lt;green&gt;ms smith longsword serrated sharp")
-  nl()
-sys("&lt;SteelBlue&gt;Setting Ingots")
-  echoHelp("ms ingot &lt;ingot_type&gt;", "cmd")
-  echoHelp("Set the type of ingot you want to use for forging. Currently set to: &lt;yellow&gt;"..ms.save["ingot_type"])
-  echoHelp("ms crystehl [on|off]", "cmd")
-  echoHelp("Toggle whether you want to use crystehl with forging weapons.")
-  nl()
-end
-
-function helpSetup()
-cecho(f("\n&lt;SteelBlue&gt;List of Commands and Helpful Information of Math's System (MS):\n"))
-sys("&lt;SteelBlue&gt;New User")
-  echoHelp("ms setup", "cmd")
-  echoHelp("Getting started? &lt;green&gt;ms setup&lt;snow&gt; will help you configure MS")
-  echoHelp("ms save", "cmd")
-  echoHelp("*&lt;yellow&gt;VERY IMPORTANT!!&lt;snow&gt;* Remember to &lt;green&gt;ms save&lt;snow&gt; when you want to keep changed settings")
-  echoHelp("ms save reset", "cmd")
-  echoHelp("Reset settings to default")
-  echoHelp("ms install new package", "cmd")
-  echoHelp("Reinstall Mathiaus' System from github with the lastest version.")
-  echoHelp("ms install force", "cmd")
-  echoHelp("Reinstall right away, without the confirm step. Use &lt;green&gt;ms save&lt;snow&gt; first")
-  echoHelp("ms version", "cmd")
-  echoHelp("Show your installed version and whether it is up to date")
-  nl()
-sys("&lt;SteelBlue&gt;MS Functions")
-  echoHelp("ms combat", "cmd")
-  echoHelp("Combat related functions")
-  echoHelp("ms toggles", "cmd")
-  echoHelp("List of toggle commands")
-  echoHelp("ms allies", "cmd")
-  echoHelp("List of commands to modify and save Allies List")
-  echoHelp("ms hunting", "cmd")
-  echoHelp("List of commands for hunting")
-  echoHelp("ms smithing", "cmd")
-  echoHelp("List of commands for smithing")
-  nl()
-sys("&lt;SteelBlue&gt;Profession")
-  echoHelp(f"ms {gmcp.Char.Status.prof:lower()}", "cmd")
-  echoHelp("Current profession's commands")
-  nl()
-sys("&lt;SteelBlue&gt;User Interface (U.I.)")
-  echoHelp("ms ui", "cmd")
-  echoHelp("List of functions to resize fonts in miniconsoles and chat size")
-sys("&lt;SteelBlue&gt;Misc")
-  echoHelp("ms misc", "cmd")
-  echoHelp("List of miscellaneous functions")
-  nl()
-sys("&lt;SteelBlue&gt;Index")
-  echoHelp("ms index", "cmd")
-  echoHelp("List all available help functions at once.")
-  nl()
-end
-
-function helpUI()
-cecho(f("\n&lt;SteelBlue&gt;U.I. System Functions:\n"))
-sys("&lt;SteelBlue&gt;U.I.")
-  echoHelp("ms window 1920|1600", "cmd")
-  echoHelp("Set UI to scale to display resolution of either 1920 or 1600 width")
-  echoHelp("ms ui show", "cmd")
-  echoHelp("Shows where the windows are located to set the font sizes accordingly")
-  echoHelp("ms ui hide", "cmd")
-  echoHelp("Hides the numbers where the windows are located to set font sizes")
-  echoHelp("ms fs", "cmd")
-  echoHelp("Lists names of miniconsole windows")
-  echoHelp("ms fs &lt;font_size&gt;", "cmd")
-  echoHelp("Set overall font size for all windows at once")
-  echoHelp("ms fs &lt;window_name&gt; &lt;font_increment&gt;", "cmd")
-  echoHelp("Increase or decrease the size of a specific window by adding a positive or negative number")
-  echoHelp("ms mw", "cmd")
-  echoHelp("Show borders and wrap width of main windows")
-  echoHelp("Left Border set to: &lt;yellow&gt;"..tostring(ms.save["mwbl"]))
-  echoHelp("Bottom Border set to: &lt;yellow&gt;"..tostring(ms.save["mwbb"]))
-  echoHelp("Wrap Width set to: &lt;yellow&gt;"..tostring(ms.save["mww"]))
-  echoHelp("ms mw left|bottom|wrap &lt;number&gt;", "cmd")
-  echoHelp("Set desired parameter to typed number")
-  nl()
-end
-
-function helpCombat()
-cecho(f("\n&lt;SteelBlue&gt;Combat Related System Functions:\n"))
-sys("&lt;SteelBlue&gt;Defences")
-  echoHelp("def", "cmd")
-  echoHelp("Checks current defenses, and if &lt;green&gt;ms defMe &lt;snow&gt;toggled on, reapplies defenses as well")
-  echoHelp("ms def", "cmd")
-  echoHelp("See what defenses you are applying")
-  echoHelp("ms defs", "cmd")
-  echoHelp("List all skills that used by MS for auto-defenses, and see if they are toggled on")
-  echoHelp("ms def &lt;defense_name&gt;", "cmd")
-  echoHelp("Toggle whether to apply selected defence")
-  nl()
-sys("&lt;SteelBlue&gt;Curatives")
-  echoHelp("cv", "cmd")
-  echoHelp("Check if you have all vials and toxins")
-  echoHelp("ch", "cmd")
-  echoHelp("Check essential herbs in rift")
-  nl()
-sys("&lt;SteelBlue&gt;Weapons")
-  echoHelp("ms weapons", "cmd")
-  echoHelp("Tells system which weapons to use from your inventory")
-  echoHelp("*&lt;yellow&gt;NOTE&lt;snow&gt;* Will set for all 30 weapons for every class.")
-  echoHelp("To quickly set a weapon ID, use &lt;green&gt;ms set &lt;weapon_type&gt; &lt;id#&gt;")
-  echoHelp("Examples: &lt;green&gt;ms set longsword longsword1234")
-  echoHelp("          &lt;green&gt;ms set shield shield5678")
-  echoHelp("ms swd", "cmd")
-  echoHelp("Set all 30 weapon names back to the MS defaults (dirk, shield, morningstar...) and save")
-  nl()
-sys("&lt;SteelBlue&gt;Misc")
-  echoHelp("t &lt;target&gt;", "cmd")
-  echoHelp("Standard of all fighting, set your target to the specified name. Use the &lt;yellow&gt;tab key &lt;snow&gt;to help fill out names faster when typing them out!")
-  echoHelp("ms clan [&lt;clan_tag&gt;]", "cmd")
-  echoHelp("Check current combat clan or optionally set clan to new ID tag")
-  echoHelp("0 &lt;yellow&gt;\&lt;\= Zero", "cmd")
-  echoHelp("Soft reset MS variables, afflictions, and defences to ready instance")
-  echoHelp("*&lt;yellow&gt;NOTE&lt;snow&gt;* I use this often when target has escaped or arena fights")
-  echoHelp("rbon, rboff", "cmd")
-  echoHelp("Toggle autocuring rebounding on or off")
-  nl()
-sys("&lt;SteelBlue&gt;A.I. System")
-  echoHelp("ms solo","cmd")
-  echoHelp("Default route for current profession")
-  echoHelp("ms dmg", "cmd")
-  echoHelp("Switch MS to use a damage focused route")
-  echoHelp("ms group", "cmd")
-  echoHelp("While in a group, use focused route utilizing crowd control")
-  echoHelp("ak", "cmd")
-  echoHelp("Initiate/disengage MS combat system to automatically attack your current target")
-  echoHelp(f"*&lt;yellow&gt;NOTE&lt;snow&gt;* Not recommended. Highly suggest using provided class aliases in &lt;green&gt;ms {gmcp.Char.Status.prof:lower()}") 
-  nl()
-end
-
-function helpMisc()
-cecho(f("\n&lt;SteelBlue&gt;Misc System Functions:\n"))
-sys("&lt;SteelBlue&gt;Misc")
-  echoHelp("artifactlist", "cmd")
-  echoHelp("Automatically adds artifact ID#'s to artifact list")
-  echoHelp("ms artifacts", "cmd")
-  echoHelp("List artifacts saved to system")
-  echoHelp("ms artifact &lt;add|remove&gt; &lt;artifact&gt;", "cmd")
-  echoHelp("Add or remove an artifact to the artifact list")
-  echoHelp("Example: &lt;green&gt;ms artifact add amulet1234")
-  echoHelp("ms separator &lt;separator&gt;", "cmd")
-  echoHelp("Set the systems and clientside seperator. Current separator is: &lt;yellow&gt;"..s)
-  echoHelp("ms mount [&lt;mount_id&gt;]", "cmd")
-  echoHelp("Check current mount or optionally set new mount ID#")
-  echoHelp("Current mount is: &lt;yellow&gt;"..ms.save["mount"])
-  echoHelp("mr", "cmd")
-  echoHelp("Call mount")
-  echoHelp("mp", "cmd")
-  echoHelp("Ride your mount")
-  echoHelp("ms death spider [on|off]", "cmd")
-  echoHelp("You can toggle seeing the dead spider upon death")
-  echoHelp("ms set &lt;key&gt; &lt;value&gt;", "cmd")
-  echoHelp("Use this to hard set particular keys and values within &lt;yellow&gt;ms.save&lt;snow&gt;. Be wary; know what you're setting and overwriting, else you will break the system.")
-  nl()
 end
 
 function helpProf(class)
@@ -70378,6 +71120,7 @@ function helpProf(class)
   elseif class:lower() == "engineer" then
     helpEngineer()
   end
+  msHelp.moreRows(class)
 end
 
 function helpShaman()
@@ -70387,7 +71130,7 @@ sys("&lt;SteelBlue&gt;Combat Functions")
   echoHelp("Afflict while confounding and denying purge for a true lock")
   echoHelp("dmg", "cmd")
   echoHelp("Stacks on vampirebat brand while using prophecy doom and toadstool denial")
-  echoHelp("F4 Key", "cmd")
+  echoHelp("F4", "key")
   echoHelp("Channel Grizzly on current target")
   nl()
 sys("&lt;SteelBlue&gt;Curses")
@@ -70422,7 +71165,7 @@ sys("&lt;SteelBlue&gt;Combat Functions")
   echoHelp("True lock route")
   echoHelp("dmg", "cmd")
   echoHelp("Uses wormchoke with punctures of obscured toxins, sulfonal, and trioxin")
-  echoHelp("F4 Key", "cmd")
+  echoHelp("F4", "key")
   echoHelp("Channel Devour on current target")
   nl()
 sys("&lt;SteelBlue&gt;Sabotage")
@@ -70495,35 +71238,6 @@ sys("&lt;SteelBlue&gt;Hypnosis")
   nl()
 end
 
-function helpHunting()
-cecho(f("\n&lt;SteelBlue&gt;List of Hunting Functions:\n"))
-sys("&lt;SteelBlue&gt;Hunting Functions")
-  echoHelp("0 &lt;yellow&gt;\&lt;\= Zero", "cmd")
-  echoHelp("Soft reset MS variables, brooms, trooms, and bashing to ready instance")
-  echoHelp("*&lt;yellow&gt;NOTE&lt;snow&gt;* USE THIS OFTEN WHEN DONE HUNTING")
-  echoHelp("tc &lt;creature&gt;", "cmd")
-  echoHelp("Target specified creature")
-  echoHelp("mtc &lt;mob1&gt;, &lt;mob2&gt;, etc", "cmd")
-  echoHelp("Multitarget creatures Make sure to use commas. Spammy, not recommended. Example: &lt;green&gt;mtc dog, cat, ghost,")
-  echoHelp("add mob &lt;mob_name&gt;", "cmd")
-  echoHelp("Add mob name to hunt list. Example: &lt;green&gt;add mob a fiendish demon")
-  echoHelp("remove mob &lt;mob_name&gt;", "cmd")
-  echoHelp("Remove mob name from hunt list. Example: &lt;green&gt;remove mob a fiendish demon")
-  echoHelp("msm", "cmd")
-  echoHelp("View list of creature names in hunt list")
-  echoHelp("sst &lt;1-100&gt;", "cmd")
-  echoHelp("Set shield threshold for health while hunting")
-  echoHelp("ms rubcard on|off", "cmd")
-  echoHelp("Toggle using cards while hunting")
-  echoHelp("b [&lt;selected_creature]", "cmd")
-  echoHelp("Either &lt;green&gt;b &lt;snow&gt;or &lt;green&gt;b &lt;yellow&gt;creature_name &lt;snow&gt;will attack a creature")
-  echoHelp("Ctrl+b | bash ", "cmd")
-  echoHelp("Hitting the &lt;green&gt;control+b &lt;snow&gt;keys will enable hitting the creatures in room automatically. &lt;red&gt;Note, &lt;snow&gt;please follow hunting guidelines and IRE's rules about being present at your keyboard while hunting, thank you!")
-  echoHelp("brooms", "cmd")
-  echoHelp("Hunts the current area and moves to the next room after clearing the room. Risky, and punishable if you are not at your keyboard when doing so")
-  nl()
-end
-
 function helpRenegade()
 cecho(f("\n&lt;SteelBlue&gt;List of Renegade Functions:\n"))
 sys("&lt;SteelBlue&gt;Combat Functions")
@@ -70533,7 +71247,7 @@ sys("&lt;SteelBlue&gt;Combat Functions")
   echoHelp("True lock route")
   echoHelp("dmg", "cmd")
   echoHelp("Uses wormchoke with punctures of obscured toxins, sulfonal, and trioxin")
-  echoHelp("F4 Key", "cmd")
+  echoHelp("F4", "key")
   echoHelp("Channel Devour on current target")
   nl()
 sys("&lt;SteelBlue&gt;Sabotage")
@@ -70644,7 +71358,7 @@ sys("&lt;SteelBlue&gt;Combat Functions")
 	echoHelp("Applys songs and stacks afflicitons into &lt;yellow&gt;Varaye &lt;snow&gt;for &lt;yellow&gt;Cruel Lament &lt;snow&gt;damage")
 	echoHelp("dmg", "cmd")
 	echoHelp("Focuses on &lt;yellow&gt;Shaite &lt;snow&gt;and &lt;yellow&gt;Rubait &lt;snow&gt; with &lt;yellow&gt;Hunter Fireblast")
-	echoHelp("F4 Key", "cmd")
+	echoHelp("F4", "key")
 	echoHelp("Channels Kantae on current target")
 	nl()
 sys("&lt;SteelBlue&gt;Voice")
@@ -70702,7 +71416,7 @@ sys("&lt;SteelBlue&gt;Combat Functions")
 	echoHelp("Water route focused on icicle weariness upkeep into decompose finish")
 	echoHelp("dmg", "cmd")
 	echoHelp("Fire route focused on firecircle and lavablast")
-  echoHelp("F4 Key", "cmd")
+  echoHelp("F4", "key")
   echoHelp("Channel Submersion on current target")
 	nl()
 sys("&lt;SteelBlue&gt;Pyroglacia")
@@ -70746,7 +71460,7 @@ sys("&lt;SteelBlue&gt;Combat Functions")
 	echoHelp("Affliction route focused on bleeding while stacking cure denials")
 	echoHelp("dmg", "cmd")
 	echoHelp("Damage route focused on battleaxe momentum and health denial")
-  echoHelp("F4 Key", "cmd")
+  echoHelp("F4", "key")
   echoHelp("Channel Cleave on current target")
 	nl()
 sys("&lt;SteelBlue&gt;Weaponmastery")
@@ -70786,7 +71500,7 @@ sys("&lt;SteelBlue&gt;Combat Functions")
 	echoHelp("Tarot damage route using creator fever")
 	echoHelp("enl", "cmd")
 	echoHelp("Tarot group route focused solely on reaching enlightenment")
-  echoHelp("F4 Key", "cmd")
+  echoHelp("F4", "key")
   echoHelp("Channel Marduk on current target")
   nl()
 sys("&lt;SteelBlue&gt;Enslavery")
@@ -70862,7 +71576,7 @@ sys("&lt;SteelBlue&gt;Combat Functions")
 	echoHelp("Group route focused on crowd control and damage building while upkeeping &lt;yellow&gt;sun")
 	echoHelp("pp", "cmd")
 	echoHelp("Toggle perma-prone &lt;yellow&gt;bone/balance &lt;snow&gt;combo while using affliciton route while &lt;yellow&gt;moon &lt;snow&gt;builds")
-  echoHelp("F4 Key", "cmd")
+  echoHelp("F4", "key")
   echoHelp("Channel Catharsis on current target")
 	nl()
 sys("&lt;SteelBlue&gt;Malignosis")
@@ -70940,7 +71654,7 @@ sys("&lt;SteelBlue&gt;Combat Functions")
 	echoHelp("Momentum based route using battleaxes with lionstance")
 	echoHelp("saw", "cmd")
 	echoHelp("Sharpen weapons in the &lt;yellow&gt;ms.weapons &lt;snow&gt;list within the &lt;green&gt;saw &lt;snow&gt;alias")
-  echoHelp("F4 Key", "cmd")
+  echoHelp("F4", "key")
   echoHelp("Channel Cleave on current target")
   nl()
 sys("&lt;SteelBlue&gt;Weaponmastery")
@@ -70993,7 +71707,7 @@ sys("&lt;SteelBlue&gt;Combat Functions")
   echoHelp("Healing denial with bellow focused bursts")
   echoHelp("gdmg", "cmd")
   echoHelp("Group damage focused around heal denial and bellow bursts towards implant")
-  echoHelp("F4 Key", "cmd")
+  echoHelp("F4", "key")
   echoHelp("Channel Behead on current target")
   nl()
 sys("&lt;SteelBlue&gt;Torment")
@@ -71027,7 +71741,7 @@ sys("&lt;SteelBlue&gt;Combat Functions")
   echoHelp("Focused on afflictions and draining mana towards absolve")
   echoHelp("dmg", "cmd")
   echoHelp("Damage and drain at the same time")
-  echoHelp("F4 Key", "cmd")
+  echoHelp("F4", "key")
   echoHelp("Channel Judgement on current target")
 nl()
 sys("&lt;SteelBlue&gt;Fayth")
@@ -71147,7 +71861,7 @@ sys("&lt;SteelBlue&gt;Combat Functions")
 	echoHelp("Focused more on brainmelt route")
 	echoHelp("dmg", "cmd")
 	echoHelp("Damage route focused around claw damage and triggering lash")
-  echoHelp("F4 Key", "cmd")
+  echoHelp("F4", "key")
   echoHelp("Channel Behead on current target")
   nl()
 sys("&lt;SteelBlue&gt;Shapeshifting")
@@ -71185,51 +71899,6 @@ sys("&lt;SteelBlue&gt;Terrestrialism")
 	nl()
 end
 
-
-function helpToggles()
-cecho(f("\n&lt;SteelBlue&gt;List of Primary Toggles:\n"))
-  echoHelp("ut", "cmd")
-  echoHelp("Switch to new target name anytime it is called on channel")
-  echoHelp("ct", "cmd")
-  echoHelp("Call out target to Ring, Clan, or Arena team")
-  echoHelp("bash", "cmd")
-  echoHelp("Toggle PvE hunting mode")
-  echoHelp("prism", "cmd")
-  echoHelp("Toggle movement when seeing an incoming prism tattoo")
-  echoHelp("sharding", "cmd")
-  echoHelp("Actively watch and run to falling shards. Make sure to set &lt;green&gt;home &lt;snow&gt;location beforehand")
-  echoHelp("To set your &lt;yellow&gt;home&lt;snow&gt;, go to any room and type &lt;green&gt;room mark home&lt;snow&gt;. Make sure to &lt;green&gt;map save&lt;snow&gt; afterwards.")
-  echoHelp("shardfall", "cmd")
-  echoHelp("If &lt;yellow&gt;shardwatch &lt;snow&gt;is applied, will actively &lt;yellow&gt;path find &lt;snow&gt;to shards in area and harvest")
-  echoHelp("parry", "cmd")
-  echoHelp("Actively attempt to parry attacks")
-  echoHelp("ring", "cmd")
-  echoHelp("Communicate combat information to current ring")
-  echoHelp("clan", "cmd")
-  echoHelp("Communicate combat information to pre-selected combat clan")
-  echoHelp("at", "cmd")
-  echoHelp("Communicate combat information to arena team")
-  echoHelp("res", "cmd")
-  echoHelp("Automatically resurrect allies if able")
-  nl()
-end
-
-function helpAllies()
-cecho(f("\n&lt;SteelBlue&gt;How to modify Allies List:\n"))
-  echoHelp("msa &lt;ally_name&gt;", "cmd")
-  echoHelp(f"Add ally to Allies List. Example: &lt;green&gt;msa {gmcp.Char.Status.name}")
-  echoHelp("mss", "cmd")
-  echoHelp("Saves Allies List")
-  echoHelp("msr &lt;ally_name&gt;", "cmd")
-  echoHelp("Remove name from Allies List")
-  echoHelp("mse", "cmd")
-  echoHelp("Empty Allies List")
-  echoHelp("msr", "cmd")
-  echoHelp("Resets Allies List to save")
-  echoHelp("msc", "cmd")
-  echoHelp("Checks who is on your Allies List")
-  nl()
-end
 
 -- function subFunction()
 -- cecho(f("\n&lt;SteelBlue&gt;List of CLASS Functions:\n"))
@@ -80226,7 +80895,7 @@ end</script>
 						<Key isActive="yes" isFolder="no">
 							<name>F3 - Kantae+Engage+Vivi</name>
 							<packageName></packageName>
-							<script>if ms.class["Deathknight"] then expandAlias("vivi") end
+							<script>if ms.class["Deathknight"] then expandAlias("vv") end
 healing = false
 redosongs = false
 cpnh()

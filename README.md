@@ -43,7 +43,7 @@ Before doing ms save reset and this will list all your settings so you can refer
 
  -- c.) On the Mapper tab, Download and Save the current map
 
-5.) Using ms or ms help will bring up the commands to use for the system.
+5.) Type ms to see the help menu. Click a topic, or type ms search <word> to find any command. Example: ms search gold
 
 6.) Use ms setup to get started.
 
