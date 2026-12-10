@@ -57340,6 +57340,8 @@ elseif matches[2]:lower() == "smithing" then
   helpSmithing()
 elseif matches[2]:lower() == "curing" then
   msCuringStatus()
+elseif matches[2]:lower() == "version" then
+  checkMSVersion()
 else
   sys("&lt;DimGray&gt;MS Command") cecho("&lt;DimGray&gt;"..matches[2])
 end
@@ -69789,7 +69791,7 @@ end
   end)
 end
 
-ms.version = "4.3.7"
+ms.version = "4.3.8"
 
 function checkMSVersion()
   gitVerFile = getMudletHomeDir().."/latest.html"
@@ -69826,7 +69828,17 @@ function downloaded_file(_, filename)
 end
 
 -- register our function to run on the event that something was downloaded
-registerAnonymousEventHandler("sysDownloadDone", "downloaded_file")</script>
+registerAnonymousEventHandler("sysDownloadDone", "downloaded_file")
+
+-- GitHub could not be reached: still show the installed version
+function ms_version_failed(_, _, filename)
+  if not filename or not filename:find("latest.html", 1, true) then return end
+  sys("&lt;green&gt;MS Version") cecho("&lt;snow&gt;Installed version is: &lt;yellow&gt;"..ms.version)
+  sys("&lt;red&gt;MS Version") cecho("&lt;snow&gt;Could not reach GitHub to check for updates.")
+  echo("\n\n")
+end
+
+registerAnonymousEventHandler("sysDownloadError", "ms_version_failed")</script>
 									<eventHandlerList />
 								</Script>
 								<Script isActive="yes" isFolder="no">
@@ -70170,6 +70182,8 @@ sys("&lt;SteelBlue&gt;New User")
   echoHelp("Reset settings to default")
   echoHelp("ms install new package", "cmd")
   echoHelp("Reinstall Mathiaus' System from github with the lastest version.")
+  echoHelp("ms version", "cmd")
+  echoHelp("Show your installed version and whether it is up to date")
   nl()
 sys("&lt;SteelBlue&gt;MS Functions")
   echoHelp("ms combat", "cmd")
