@@ -22322,7 +22322,12 @@ sys("&lt;ivory&gt;DSL") cecho("&lt;gold&gt;"..matches[2]:title())</script>
 									<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
 										<name>Shred</name>
 										<script>deleteLine()
-sys("&lt;red&gt;DSL SHRED") cecho("&lt;gold&gt;"..matches[2]:title())</script>
+sys("&lt;red&gt;DSL SHRED") cecho("&lt;gold&gt;"..matches[2]:title())
+if matches[2]:find(target) and ms.afflicted["haemophilia"] ~= "aff" then
+  ms.afflicted["haemophilia"] = "aff"
+  saf = saf + 1
+  ms.dk.shredded = true
+end</script>
 										<triggerType>0</triggerType>
 										<conditonLineDelta>0</conditonLineDelta>
 										<mStayOpen>0</mStayOpen>
@@ -22441,7 +22446,8 @@ sys("&lt;red&gt;Reave - Battleaxe") cecho("&lt;gold&gt;"..matches[2])</script>
 elseif matches[1]:find("parries") then tparried = true
 end
 thit = thit - 1
-if thit &lt; 0 then thit = tonumber(0) end</script>
+if thit &lt; 0 then thit = tonumber(0) end
+if ms.dk.shredded then ms.afflicted["haemophilia"] = "notaff";saf = saf - 1;ms.dk.shredded = false end</script>
 										<triggerType>0</triggerType>
 										<conditonLineDelta>0</conditonLineDelta>
 										<mStayOpen>0</mStayOpen>
@@ -22468,7 +22474,8 @@ if thit &lt; 0 then thit = tonumber(0) end</script>
 									<Trigger isActive="yes" isFolder="no" isTempTrigger="no" isMultiline="no" isPerlSlashGOption="no" isColorizerTrigger="no" isFilterTrigger="no" isSoundTrigger="no" isColorTrigger="no" isColorTriggerFg="no" isColorTriggerBg="no">
 										<name>Toxin Prompt</name>
 										<script>ms.dk.toxins = {}
-rebounded = false</script>
+rebounded = false
+ms.dk.shredded = false</script>
 										<triggerType>0</triggerType>
 										<conditonLineDelta>0</conditonLineDelta>
 										<mStayOpen>0</mStayOpen>
@@ -40135,7 +40142,7 @@ for af,state in ms.afflicted:pairs() do
       notaff(af)
 			cured = true
       break
-		elseif plant == "piece of kelp" and not table.contains(ms.shadowplant, plant) and (af == "healthleech" or af == "rigidity" or af == "weariness" or af == "clumsiness" or af == "asthma") then
+		elseif plant == "piece of kelp" and not table.contains(ms.shadowplant, plant) and (af == "healthleech" or af == "rigidity" or af == "weariness" or af == "clumsiness" or af == "asthma" or af == "hemotoxin") then
       notaff(af)
 			if af == "asthma" and not fitnessUsed then instill = true end
 			cured = true
@@ -40148,6 +40155,7 @@ for af,state in ms.afflicted:pairs() do
       notaff(af)
 			if af == "slickness" and fitnessUsed then instill = true end
 			cured = true
+      break
 		elseif plant == "nightshade root" and not table.contains(ms.shadowplant, plant) and (af == "recurring freezing" or af == "haemophilia" or af == "dryblood" or af == "lethargy" or af == "burning nerves" or af == "taint attunement" or af == "nausea" or af == "sulfonal") then
 			notaff(af)
 			if af == "nausea" then disableTimer("nausea") end
@@ -40177,7 +40185,7 @@ for af,state in ms.afflicted:pairs() do
 end
 	if not cured then
 		for af,state in ms.afflicted:pairs() do
-			if state == "aff" and not table.contains(ms.passives, aff) then
+			if state == "aff" and (not ms.cureFor[af] or ms.cureFor[af] == plant) then
 				if plant ~= "juniper berry" and plant ~= "hyssop stem" and plant ~= "toadstool" then
 				  notaff(af)
 				  cured = true
@@ -62838,7 +62846,27 @@ end
 							<Script isActive="yes" isFolder="no">
 								<name>Affliction Variables</name>
 								<packageName></packageName>
-								<script>ms.passives = {
+								<script>-- What cures an affliction, when we know it. The Herbs trigger uses this so an herb that matches
+-- nothing we track is not credited with curing something it cannot cure.
+ms.cureFor = {}
+for cure, list in pairs({
+  ["mandrake root"] = {"poisoned mind", "hypochondria", "deadening", "heroism", "recklessness", "impatience"},
+  ["piece of kelp"] = {"healthleech", "rigidity", "weariness", "clumsiness", "asthma", "hemotoxin"},
+  ["wormwood root"] = {"jinxed", "addiction", "entropy", "confusion", "ineptude", "paranoia", "dementia", "hallucinations", "hypersomnia"},
+  ["maidenhair leaf"] = {"slickness", "frostbite", "metrazol", "sensitivity", "numbness", "paralysis"},
+  ["nightshade root"] = {"recurring freezing", "haemophilia", "dryblood", "lethargy", "burning nerves", "taint attunement", "nausea", "sulfonal", "sunallergy"},
+  ["orphine seed"] = {"vertigo", "loneliness", "claustrophobia", "agoraphobia", "masochism", "stupidity"},
+  ["galingale flower"] = {"justice", "peace", "pacifism"},
+  ["ginger root"] = {"gutwyrm"},
+  -- these two are cleared by their own code (ginger counter, fire put out), never by the fallback
+  ["own trigger"] = {"poisoned blood", "ablaze"},
+  ["mending salve"] = {"crippled left arm", "crippled right arm", "crippled left leg", "crippled right leg"},
+  ["immunity elixir"] = {"cyanide"},
+}) do
+  for _, a in ipairs(list) do ms.cureFor[a] = cure end
+end
+
+ms.passives = {
 "sulfonal",
 "stupidity",
 "sunallergy",
@@ -69837,7 +69865,7 @@ end
   end)
 end
 
-ms.version = "4.4.4"
+ms.version = "4.4.5"
 
 function checkMSVersion()
   gitVerFile = getMudletHomeDir().."/latest.html"
