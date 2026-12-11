@@ -58030,7 +58030,7 @@ tempTimer(3, [[disableTrigger'Parse wholist MS']])</script>
 								<name>Install Updated MS</name>
 								<script>install_confirm = install_confirm or false
 if matches[2] and install_confirm then
-  installMS()
+  installNewMS()
 elseif matches[2] and not install_confirm then
   sys("&lt;red&gt;Error") cecho("&lt;snow&gt;You have 30 seconds to type confirm once initiated.") 
   sys("&lt;red&gt;Error") cecho("&lt;snow&gt;Please retype &lt;yellow&gt;ms install new package &lt;snow&gt;to begin the resinstall process.")
@@ -58049,7 +58049,14 @@ end</script>
 								<script>installMS()</script>
 								<command></command>
 								<packageName></packageName>
-								<regex>^ms install (?:force|confirm)$</regex>
+								<regex>^ms install force$</regex>
+							</Alias>
+							<Alias isActive="yes" isFolder="no">
+								<name>Install MS if there is a new version</name>
+								<script>installNewMS()</script>
+								<command></command>
+								<packageName></packageName>
+								<regex>^ms install confirm$</regex>
 							</Alias>
 							<Alias isActive="yes" isFolder="no">
 								<name>Wingshield Toggle</name>
@@ -69865,12 +69872,20 @@ end
   end)
 end
 
-ms.version = "4.4.5"
+ms.version = "4.4.6"
 
 function checkMSVersion()
   gitVerFile = getMudletHomeDir().."/latest.html"
   pageFile = "https://github.com/SMTemple/Mathiaus_System/releases/latest"
   downloadFile(gitVerFile, pageFile)
+end
+
+-- Install only when GitHub has a different version. The answer arrives in downloaded_file().
+function installNewMS()
+  ms.installPending = true
+  -- no answer at all: forget the request, so a later version check does not install by surprise
+  tempTimer(30, [[ms.installPending = false]])
+  checkMSVersion()
 end
 
 function downloaded_file(_, filename)
@@ -69883,19 +69898,32 @@ function downloaded_file(_, filename)
   -- delete the file on disk, don't clutter
   os.remove(filename)
 
-  -- parse our downloaded file for the player count
-  local vs = webpage:match([[Release MS (.+) · SMTemple/Mathiaus_System · GitHub]])
+  local installing = ms.installPending
+  ms.installPending = false
+
+  -- parse our downloaded file for the version
+  local vs = (webpage or ""):match([[Release MS (.+) · SMTemple/Mathiaus_System · GitHub]])
   sys("&lt;green&gt;MS Version") cecho("&lt;snow&gt;Github version is:    &lt;yellow&gt;"..tostring(vs))
   sys("&lt;green&gt;MS Version") cecho("&lt;snow&gt;Installed version is: &lt;yellow&gt;"..ms.version)
   local vs_string = tostring(vs)
   echo("\n")
-  if vs_string ~= ms.version then
+  if not vs then
+
+    sys("&lt;red&gt;MS Version") cecho("&lt;snow&gt;Could not read the version on GitHub.")
+    if installing then cecho(" Nothing was installed. &lt;green&gt;ms install force &lt;snow&gt;installs without checking.") end
+
+  elseif vs_string ~= ms.version and installing then
+
+    installMS()
+
+  elseif vs_string ~= ms.version then
     
-    sys("&lt;red&gt;MS Version Outdated") cecho("&lt;snow&gt;Upgrade to most current MS version with &lt;green&gt;ms install new package")
+    sys("&lt;red&gt;MS Version Outdated") cecho("&lt;snow&gt;Upgrade to most current MS version with &lt;green&gt;ms install confirm")
     
   else
   
     sys("&lt;green&gt;MS Version Up-to-Date") cecho("&lt;snow&gt;You have the most current version of Mathiaus' System")
+    if installing then cecho(". Nothing to install. &lt;green&gt;ms install force &lt;snow&gt;reinstalls it anyway.") end
     
   end
   echo("\n\n")
@@ -69909,6 +69937,8 @@ function ms_version_failed(_, _, filename)
   if not filename or not filename:find("latest.html", 1, true) then return end
   sys("&lt;green&gt;MS Version") cecho("&lt;snow&gt;Installed version is: &lt;yellow&gt;"..ms.version)
   sys("&lt;red&gt;MS Version") cecho("&lt;snow&gt;Could not reach GitHub to check for updates.")
+  if ms.installPending then cecho(" Nothing was installed.") end
+  ms.installPending = false
   echo("\n\n")
 end
 
@@ -70410,7 +70440,7 @@ msHelp.pages = {
       {"0", "Type a zero when the fight is over. It clears the old fight out of MS"},
       {"Keep MS up to date"},
       {"ms version", "See if there is a newer MS"},
-      {"ms install force", "Get the newest MS. Type &lt;green&gt;ms save &lt;snow&gt;first"},
+      {"ms install confirm", "Get the newest MS, if there is a new one. Type &lt;green&gt;ms save &lt;snow&gt;first"},
     }},
 
   {name = "combat", group = "Fighting", title = "Combat", words = "fight attack pvp target weapon route",
@@ -70704,7 +70734,8 @@ msHelp.pages = {
       {"ms save reset", "Put every setting back to the MS default. It asks you first"},
       {"Update"},
       {"ms version", "See your version and if there is a newer one"},
-      {"ms install force", "Get the newest MS right away. Type &lt;green&gt;ms save &lt;snow&gt;first"},
+      {"ms install confirm", "Get the newest MS, if there is a new one. Type &lt;green&gt;ms save &lt;snow&gt;first"},
+      {"ms install force", "Reinstall MS even if you already have the newest. Type &lt;green&gt;ms save &lt;snow&gt;first"},
       {"ms install new package", "Get the newest MS, but ask you first"},
       {"ms update", "Add any settings your save file is missing. Installing does this for you"},
       {"Your character"},
